@@ -4,6 +4,8 @@
 
 EON gives a robot application one local interface for understanding an explicit request, retrieving approved preferences, choosing a response style and managing the robot’s next conversational turn. Integrators supply the platform’s camera, microphone, transcript or display adapter. The host owns consent, speech playback, interruption and motion control.
 
+[Production qualification and outstanding acceptance gates](docs/production/MASTER_COMPLETION_AUDIT.md)
+
 ## Interaction console
 
 The browser console runs two synthetic operator requests against the installed SDK. Select an example to execute a fresh turn and inspect the result from each engine. The preview uses text input and a temporary memory store. It requires no camera, microphone, credentials or model download.
