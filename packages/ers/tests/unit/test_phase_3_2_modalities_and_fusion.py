@@ -7,11 +7,13 @@ import io
 import json
 import struct
 import threading
+import time
 import wave
 from pathlib import Path
 
 import numpy as np
 import pytest
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from eon_ers.audio.decoder import AudioDecoder
 from eon_ers.audio.pipeline import AudioPipeline
 from eon_ers.audio.resampler import AudioResampler
@@ -28,6 +30,7 @@ from eon_ers.exceptions import (
 from eon_ers.facial.detection import FaceDetectionStatus, HeuristicFaceDetector
 from eon_ers.facial.preprocessing import FacialPreprocessor
 from eon_ers.fusion.multimodal import MultimodalFusionPipeline
+from eon_ers.models.deployment import DeploymentLease, manifest_digest
 from eon_ers.models.manifest import ModelManifest
 from eon_ers.models.registry import ModelRegistry
 from eon_ers.models.validation_record import ModelValidationRecord
@@ -405,6 +408,27 @@ def test_model_registry_governance_and_checkpoint_integrity(
     )
     assert not val_rec.is_approved_for(val_manifest)
     monkeypatch.setenv("EON_ERS_FACIAL_VALIDATION_SHA256", val_rec.qualification_digest())
+    assert not val_rec.is_approved_for(val_manifest)
+    deploy_key = Ed25519PrivateKey.generate()
+    monkeypatch.setenv(
+        "EON_ERS_DEPLOYMENT_PUBLIC_KEY", deploy_key.public_key().public_bytes_raw().hex()
+    )
+    lease_path = tmp_path / "facial.lease"
+    monkeypatch.setenv("EON_ERS_FACIAL_LEASE", str(lease_path))
+    now = int(time.time())
+    lease = DeploymentLease(
+        manifest_sha256=manifest_digest(val_manifest),
+        record_sha256=val_rec.qualification_digest(),
+        issued_at=now,
+        expires_at=now + 60,
+        signature="",
+    )
+    signed = lease.model_copy(update={"signature": deploy_key.sign(lease.signing_bytes()).hex()})
+    lease_path.write_text(signed.model_dump_json())
+    with monkeypatch.context() as patch:
+        patch.setattr("eon_ers.models.deployment.time.time", lambda: now + 60)
+        assert not val_rec.is_approved_for(val_manifest)
+    assert not val_rec.is_approved_for(val_manifest.model_copy(update={"name": "different"}))
     assert val_rec.is_approved_for(val_manifest)
     assert not val_rec.model_copy(update={"evaluator": "changed"}).is_approved_for(val_manifest)
     entry = registry.register(val_manifest, validation_record=val_rec, proof=proof)
