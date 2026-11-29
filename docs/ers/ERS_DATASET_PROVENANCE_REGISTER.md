@@ -24,7 +24,7 @@ In accordance with Phase 3.1.4 requirements, this register catalogs all machine 
 - **License Type:** Academic / Non-Commercial Research Use Only
 - **Commercial Use Allowed:** **NO (STRICTLY PROHIBITED)**
 - **Redistribution Allowed:** **NO (Direct download from authors only)**
-- **Checksum / Digest:** `sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` (Catalog Entry)
+- **Checksum / Digest:** `unavailable` (no acquired archive)
 - **Operational Classification:** Research Benchmark Only. Models trained on AffectNet may not be deployed in commercial robotics systems without explicit commercial licensing.
 
 ### 2.2 RAF-DB (Real-world Affective Faces Database)
@@ -53,8 +53,8 @@ In accordance with Phase 3.1.4 requirements, this register catalogs all machine 
 - **Origin / Authors:** Houwei Cao, David G. Cooper, Michael K. Keutmann, et al.
 - **Publication:** IEEE Transactions on Affective Computing (IEEE TAC), 2014
 - **Acquisition URL:** https://github.com/CheyneyComputerScience/CREMA-D
-- **License Type:** Open Database License (ODbL) / Research License
-- **Commercial Use Allowed:** **NO (Requires explicit commercial release)**
+- **License Type:** ODbL 1.0 for the database and DbCL 1.0 for its contents
+- **Commercial Use Allowed:** **Pending OVIC review** of the intended model distribution, consent and third-party rights.
 - **Redistribution Allowed:** **YES (Open access with attribution)**
 - **Actors / Subjects:** 91 multicultural actors
 - **Operational Classification:** Multimodal Audio-Visual Acoustic Benchmark.

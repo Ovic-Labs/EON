@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import struct
 import threading
+import time
 import wave
 from pathlib import Path
 
 import numpy as np
 import pytest
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from eon_ers.audio.decoder import AudioDecoder
 from eon_ers.audio.pipeline import AudioPipeline
 from eon_ers.audio.resampler import AudioResampler
@@ -19,6 +22,7 @@ from eon_ers.config import ERSConfig
 from eon_ers.contracts import EmotionObservation, ERSInput
 from eon_ers.core.adapter import CoreEventBusAdapter
 from eon_ers.engine import ERSEngine
+from eon_ers.evaluation.proof import EvaluationExecutionProof, SigningKeyPair, TrustedKeyRegistry
 from eon_ers.exceptions import (
     ERSSafetyViolationError,
     ERSUnsupportedCodecError,
@@ -26,6 +30,7 @@ from eon_ers.exceptions import (
 from eon_ers.facial.detection import FaceDetectionStatus, HeuristicFaceDetector
 from eon_ers.facial.preprocessing import FacialPreprocessor
 from eon_ers.fusion.multimodal import MultimodalFusionPipeline
+from eon_ers.models.deployment import DeploymentLease, manifest_digest
 from eon_ers.models.manifest import ModelManifest
 from eon_ers.models.registry import ModelRegistry
 from eon_ers.models.validation_record import ModelValidationRecord
@@ -329,7 +334,9 @@ def test_three_modality_fusion_dampening_and_validation_isolation() -> None:
     assert "text" not in res_iso.classification_eligible_modalities
 
 
-def test_model_registry_governance_and_checkpoint_integrity(tmp_path: Path) -> None:
+def test_model_registry_governance_and_checkpoint_integrity(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     registry = ModelRegistry()
     discovered = registry.discover_directory("packages/ers/models")
     assert len(discovered) >= 2
@@ -376,10 +383,67 @@ def test_model_registry_governance_and_checkpoint_integrity(tmp_path: Path) -> N
         validation_timestamp="2026-11-25T00:00:00Z",
     )
     entry = registry.register(val_manifest, validation_record=val_rec)
+    assert entry.qualification_state == ModelQualificationState.MODEL_LOADED_UNVALIDATED
+    keys = TrustedKeyRegistry()
+    signing_key = SigningKeyPair.generate("unit-fixture")
+    keys.register_keypair(signing_key)
+    registry = ModelRegistry(keys)
+    dataset_digest = hashlib.sha256(b"test fixture").hexdigest()
+    proof = EvaluationExecutionProof.generate_proof(
+        val_rec.model_id,
+        val_rec.artifact_sha256,
+        dataset_digest,
+        "test",
+        "fixture",
+        3,
+        20,
+        signing_key,
+    )
+    val_rec = val_rec.model_copy(
+        update={
+            "dataset_archive_sha256": dataset_digest,
+            "execution_proof_key_id": proof.key_id,
+            "execution_proof_signature": proof.proof_signature,
+        }
+    )
+    assert not val_rec.is_approved_for(val_manifest)
+    monkeypatch.setenv("EON_ERS_FACIAL_VALIDATION_SHA256", val_rec.qualification_digest())
+    assert not val_rec.is_approved_for(val_manifest)
+    deploy_key = Ed25519PrivateKey.generate()
+    monkeypatch.setenv(
+        "EON_ERS_DEPLOYMENT_PUBLIC_KEY", deploy_key.public_key().public_bytes_raw().hex()
+    )
+    lease_path = tmp_path / "facial.lease"
+    monkeypatch.setenv("EON_ERS_FACIAL_LEASE", str(lease_path))
+    now = int(time.time())
+    lease = DeploymentLease(
+        manifest_sha256=manifest_digest(val_manifest),
+        record_sha256=val_rec.qualification_digest(),
+        issued_at=now,
+        expires_at=now + 60,
+        signature="",
+    )
+    signed = lease.model_copy(update={"signature": deploy_key.sign(lease.signing_bytes()).hex()})
+    lease_path.write_text(signed.model_dump_json())
+    with monkeypatch.context() as patch:
+        patch.setattr("eon_ers.models.deployment.time.time", lambda: now + 60)
+        assert not val_rec.is_approved_for(val_manifest)
+    assert not val_rec.is_approved_for(val_manifest.model_copy(update={"name": "different"}))
+    assert val_rec.is_approved_for(val_manifest)
+    assert not val_rec.model_copy(update={"evaluator": "changed"}).is_approved_for(val_manifest)
+    entry = registry.register(val_manifest, validation_record=val_rec, proof=proof)
     assert entry.qualification_state == ModelQualificationState.MODEL_VALIDATED
     registry.activate_model("valid-m")
     assert registry.get_entry("valid-m").activated is True  # type: ignore[union-attr]
+    assert keys.revoke_key(signing_key.key_id)
+    with pytest.raises(ERSSafetyViolationError):
+        registry.activate_model("valid-m")
+    assert registry.get_entry("valid-m").activated is False  # type: ignore[union-attr]
     registry.revoke_model("valid-m", "security-audit")
+    refreshed = registry.register(val_manifest, validation_record=val_rec, proof=proof)
+    assert refreshed.qualification_state == ModelQualificationState.MODEL_REVOKED
+    refreshed.qualification_state = ModelQualificationState.MODEL_VALIDATED
+
     assert (
         registry.get_entry("valid-m").qualification_state == ModelQualificationState.MODEL_REVOKED
     )  # type: ignore[union-attr]

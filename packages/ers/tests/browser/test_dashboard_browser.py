@@ -10,6 +10,7 @@ simulated media streams and must NEVER be reported as physical hardware verifica
 
 from __future__ import annotations
 
+import os
 import pathlib
 import socket
 import threading
@@ -36,6 +37,9 @@ def _find_free_port() -> int:
 
 
 def _system_chrome_path() -> str | None:
+    configured = os.getenv("EON_TEST_CHROMIUM")
+    if configured:
+        return configured
     candidates = [
         r"C:\Program Files\Google\Chrome\Application\chrome.exe",
         r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
@@ -82,7 +86,7 @@ class _RunningUvicorn:
         deadline = time.monotonic() + 15.0
         while time.monotonic() < deadline:
             try:
-                r = httpx.get(f"{self.base_url}/health", timeout=1.0)
+                r = httpx.get(f"{self.base_url}/health", timeout=1.0, trust_env=False)
                 if r.status_code == 200:
                     return self
             except Exception:
@@ -141,7 +145,7 @@ def test_browser_simulated_full_live_lifecycle_and_device_telemetry(
         assert page.locator("#btn-revoke-consent").is_disabled()
 
         # Verify /api/devices initially unknown/false
-        dev0 = httpx.get(f"{live_server.base_url}/api/devices", timeout=5.0).json()
+        dev0 = httpx.get(f"{live_server.base_url}/api/devices", timeout=5.0, trust_env=False).json()
         assert dev0["camera_active"] is False
         assert dev0["microphone_active"] is False
         assert dev0["camera_state"] == "unknown"
@@ -183,7 +187,9 @@ def test_browser_simulated_full_live_lifecycle_and_device_telemetry(
             "() => document.getElementById('res-face-dom').textContent !== '-'",
             timeout=10000,
         )
-        dev_cam = httpx.get(f"{live_server.base_url}/api/devices", timeout=5.0).json()
+        dev_cam = httpx.get(
+            f"{live_server.base_url}/api/devices", timeout=5.0, trust_env=False
+        ).json()
         assert dev_cam["camera_active"] is True
         assert dev_cam["camera_state"] == "active"
 
@@ -192,7 +198,9 @@ def test_browser_simulated_full_live_lifecycle_and_device_telemetry(
         page.wait_for_function(
             "() => document.getElementById('live-cam-stats').textContent === 'Inactive'"
         )
-        dev_cam_stopped = httpx.get(f"{live_server.base_url}/api/devices", timeout=5.0).json()
+        dev_cam_stopped = httpx.get(
+            f"{live_server.base_url}/api/devices", timeout=5.0, trust_env=False
+        ).json()
         assert dev_cam_stopped["camera_active"] is False
 
         # 5. [SIMULATED_MEDIA] Start fake microphone -> verify AudioContext 16kHz & stop cleanup
@@ -226,6 +234,7 @@ def test_browser_simulated_full_live_lifecycle_and_device_telemetry(
         regrant_res = httpx.post(
             f"{live_server.base_url}/api/consent/register",
             json={"session_id": initial_sid, "consent_reference": "reuse-attempt"},
+            trust_env=False,
             timeout=5.0,
         )
         assert regrant_res.status_code == 409

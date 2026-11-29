@@ -64,9 +64,16 @@ jobs:
       - name: Run Pytest Suite
         run: pytest packages/ers/tests -v --cov=eon_ers --cov-report=term-missing
 
-      - name: Build Distribution Packages
-        if: matrix.python-version == '3.11'
-        run: python -m build packages/ers --outdir dist/
+      - name: Verify all standalone distributions away from the checkout
+        run: |
+          for engine in ers ems ere pse sie erg hbu; do
+            python -m build "packages/$engine" --outdir "$RUNNER_TEMP/eon-engines-dist"
+          done
+          python -m venv "$RUNNER_TEMP/eon-engines"
+          "$RUNNER_TEMP/eon-engines/bin/pip" install "$RUNNER_TEMP"/eon-engines-dist/*.whl
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/eon-engines/bin/pip" check
+          "$RUNNER_TEMP/eon-engines/bin/python" -c 'import eon_ers, eon_ems, eon_ere, eon_pse, eon_sie, eon_erg, eon_hbu'
 
       - name: Verify installed unified SDK away from the checkout
         run: |
@@ -75,6 +82,18 @@ jobs:
           "$RUNNER_TEMP/eon-installed/bin/pip" install "$RUNNER_TEMP"/eon-dist/*.whl
           cd "$RUNNER_TEMP"
           "$RUNNER_TEMP/eon-installed/bin/eon-sdk-check"
+
+      - name: Install and exercise source distributions
+        working-directory: ${{ runner.temp }}
+        run: |
+          python -m venv eon-unified-source
+          eon-unified-source/bin/pip install eon-dist/*.tar.gz
+          eon-unified-source/bin/pip check
+          eon-unified-source/bin/eon-sdk-check
+          python -m venv eon-engines-source
+          eon-engines-source/bin/pip install eon-engines-dist/*.tar.gz
+          eon-engines-source/bin/pip check
+          eon-engines-source/bin/python -c 'import eon_ers, eon_ems, eon_ere, eon_pse, eon_sie, eon_erg, eon_hbu'
 
   browser-automation:
     name: Playwright Browser Qualification (Simulated Media)
