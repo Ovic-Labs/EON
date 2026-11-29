@@ -17,6 +17,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from eon_ers.models.deployment import permits_deployment
 from eon_ers.models.manifest import ModelManifest
 from eon_ers.types import is_valid_sha256_digest
 
@@ -111,6 +112,9 @@ class ModelValidationRecord(BaseModel):
             and self.model_id == manifest.model_id
             and self.model_version == manifest.version
             and self.artifact_sha256 == manifest.sha256_checksum
+            and manifest.commercial_use_allowed
+            and self.commercial_use_allowed
+            and permits_deployment(manifest, pin)
             and self.verify_artifact_binding(manifest.artifact_path)
         )
 
