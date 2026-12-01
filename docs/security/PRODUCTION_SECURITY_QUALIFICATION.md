@@ -1,5 +1,11 @@
 # Security qualification
 
+1 December 2026 · Implementation on `main` · [`4e42d55fbdc22edc220e0e4be2c030b1d961d0b1`](https://github.com/Ovic-Labs/EON/commit/4e42d55fbdc22edc220e0e4be2c030b1d961d0b1)
+
+GitHub showed zero open code-scanning alerts on main (two closed), zero open Dependabot alerts and zero open secret-scanning alerts. The dependency audit found no known vulnerabilities in its installed environment. CodeQL succeeded. The simulator enforces packet bounds and the default server enforces configured authentication without requiring the ML runtime. Container image CVE coverage, deployment-specific access control, TLS, backup retention and key rotation remain open. [CodeQL 46571620586](https://github.com/Ovic-Labs/EON/actions/runs/46571620586).
+
+## Historical evidence through 29 November
+
 28 November 2026 · Unified SDK 0.2.1 · Locally tested implementation `8dd4e94535641309509d48bfd89ccbc540e60aff` · Upstream base `97496b753f877c212f7f05d6a72092e1b98231d1`.
 
 Review covered bootstrap configuration, ML evaluation input validation and the existing privacy and security test suites. `live/server.py` now rejects invalid startup roles without echoing the supplied credential. `docker-compose.yml` forwards operator-supplied credentials; the repository contains no new secret value. The on-device SDK continues to operate without credentials.
