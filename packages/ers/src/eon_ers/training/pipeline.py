@@ -20,10 +20,13 @@ Implements an end-to-end scientific workflow:
 
 from __future__ import annotations
 
+import json
 import logging
+import platform
 import time
 import warnings
 from enum import Enum
+from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
@@ -106,6 +109,18 @@ class ModelTrainingPipeline:
         self.model_manifest = model_manifest
         self.output_dir = output_dir
         self.stage_results: list[PipelineStageResult] = []
+        self.evaluation_report: dict[str, Any] | None = None
+
+    def save_evaluation(self, directory: Path) -> None:
+        """Save the most recent completed holdout into a fresh run directory."""
+        report = self.evaluation_report
+        if report is None:
+            raise ValueError("No completed holdout evaluation to save")
+        payload = json.dumps(report, sort_keys=True, indent=2, allow_nan=False)
+        markdown = ModelEvaluator().generate_markdown_report(report)
+        directory.mkdir(parents=True, exist_ok=False)
+        (directory / "evaluation.md").write_text(markdown, encoding="utf-8")
+        (directory / "evaluation.json").write_text(payload + "\n", encoding="utf-8")
 
     def _record_stage(
         self,
@@ -173,6 +188,7 @@ class ModelTrainingPipeline:
         onnx_exported: bool = False,
     ) -> tuple[bool, list[PipelineStageResult], ModelValidationRecord | None]:
         """Execute all 15 stages sequentially with strict security and qualification gating."""
+        self.evaluation_report = None
         self.stage_results.clear()
 
         self._reject_legacy_bypass_flags(
@@ -438,6 +454,7 @@ class ModelTrainingPipeline:
         executed_training_history: TrainingHistory | None = None
         imported_weights_verified = False
 
+        trainer_cfg = None
         if train_new_model:
             if features_extracted and X_train_norm is not None and X_val_norm is not None:
                 trainer_cfg = training_config or TrainingConfig(
@@ -747,8 +764,12 @@ class ModelTrainingPipeline:
                 message=f"Independent holdout evaluation executed on {len(y_true_test)} test samples.",
                 details={"samples_evaluated": len(y_true_test), "status": "COMPLETED"},
             )
-            all_stages_ok = prior_stages_before_11_ok and True
-            val_record, _ = evaluator.evaluate_predictions(
+            inventory_verified = bool(archive_audit.get("manifest_audit")) and all(
+                row.metadata.get("session_id") and row.metadata.get("content_sha256")
+                for row in raw_samples
+            )
+            all_stages_ok = prior_stages_before_11_ok and inventory_verified
+            val_record, report = evaluator.evaluate_predictions(
                 y_true=y_true_test,
                 predicted_probs=predicted_probs,
                 model_manifest=self.model_manifest,
@@ -760,6 +781,11 @@ class ModelTrainingPipeline:
                 key_registry=key_registry,
                 expected_dataset_archive_sha256=archive_digest if archive_verified else None,
                 pipeline_stages_ok=all_stages_ok,
+                evaluation_notes=[]
+                if inventory_verified
+                else [
+                    "Scientific qualification requires a verified inventory with recording IDs and content hashes."
+                ],
             )
         else:
             self._record_stage(
@@ -810,7 +836,7 @@ class ModelTrainingPipeline:
                 artifact_sha256=artifact_sha256,
                 is_validated=False,
                 training_dataset=self.model_manifest.training_dataset_provenance,
-                training_dataset_version="1.0.0",
+                training_dataset_version=self.dataset_metadata.version,
                 dataset_license=self.dataset_metadata.license,
                 commercial_use_allowed=commercial_ok,
                 commercial_use_restrictions=["Research and testing baseline only."],
@@ -820,10 +846,10 @@ class ModelTrainingPipeline:
                 evaluation_split="test",
                 evaluation_script="eon_ers.training.pipeline",
                 evaluation_script_version="1.0.0",
-                evaluation_metrics={"macro_f1": 0.0, "balanced_accuracy": 0.0, "accuracy": 0.0},
+                evaluation_metrics={},
                 per_class_metrics={},
-                calibration_metrics={"ece": 0.0, "brier_score": 0.0},
-                confidence_distribution={"mean": 0.0, "p50": 0.0, "p90": 0.0, "p99": 0.0},
+                calibration_metrics={},
+                confidence_distribution={},
                 abstention_rate=1.0,
                 evaluator="OVIC Labs Scientific Qualification Suite",
                 validation_timestamp=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -841,6 +867,7 @@ class ModelTrainingPipeline:
             val_record = val_record.model_copy(
                 update={
                     "artifact_sha256": artifact_sha256,
+                    "training_dataset_version": self.dataset_metadata.version,
                     "is_validated": bool(val_record.is_validated and all_prior_ok),
                 }
             )
@@ -856,4 +883,29 @@ class ModelTrainingPipeline:
             },
         )
 
+        if inference_available and predicted_probs:
+            report["validation_record"] = val_record.model_dump(mode="json")
+            report["protocol"] = {
+                "dataset_version": self.dataset_metadata.version,
+                "archive_sha256": archive_digest,
+                "manifest_sha256": archive_audit.get("manifest_audit", {}).get("manifest_sha256"),
+                "model_version": self.model_manifest.version,
+                "artifact_sha256": artifact_sha256,
+                "test_subject_ratio": test_subject_ratio,
+                "val_subject_ratio": val_subject_ratio,
+                "partition_seed": 42,
+                "partition_counts": {
+                    "train": len(partition.train_subjects),
+                    "validation": len(partition.val_subjects),
+                    "test": len(partition.test_subjects),
+                },
+                "preprocessing": preproc.config.model_dump(mode="json"),
+                "training": trainer_cfg.model_dump(mode="json") if trainer_cfg else None,
+                "temperature": opt_temp if calib_success else None,
+                "python": platform.python_version(),
+                "dependencies": {
+                    name: version(name) for name in ("numpy", "onnxruntime", "pydantic")
+                },
+            }
+            self.evaluation_report = report
         return qualification_passed, self.stage_results, val_record
