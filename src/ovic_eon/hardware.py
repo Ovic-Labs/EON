@@ -22,6 +22,22 @@ class SensorFrame:
     pcm: bytes | None = None
     sample_rate: int = 16000
 
+    def __post_init__(self) -> None:
+        if type(self.sample_rate) is not int or not 8000 <= self.sample_rate <= 192000:
+            raise ValueError("sample_rate must be an integer between 8000 and 192000 Hz")
+        if self.jpeg is not None and (
+            not isinstance(self.jpeg, bytes)
+            or len(self.jpeg) > 10 * 1024 * 1024
+            or not self.jpeg.startswith(b"\xff\xd8")
+        ):
+            raise ValueError("Expected JPEG bytes within the 10 MiB image limit")
+        if self.pcm is not None and (
+            not isinstance(self.pcm, bytes)
+            or not 0 < len(self.pcm) <= 20 * 1024 * 1024
+            or len(self.pcm) % 2
+        ):
+            raise ValueError("Expected whole 16-bit PCM samples within the 20 MiB audio limit")
+
 
 class SensorPort(Protocol):
     def read(self) -> SensorFrame: ...
@@ -58,6 +74,8 @@ class SimulatedRobot:
     def update(self, frame: SensorFrame) -> None:
         if self.state != LinkState.READY:
             raise RuntimeError("Sensor link unavailable")
+        if not isinstance(frame, SensorFrame):
+            raise TypeError("Expected a SensorFrame")
         self._frame = frame
         self._heartbeat = self._clock()
 
