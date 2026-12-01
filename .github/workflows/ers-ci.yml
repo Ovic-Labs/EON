@@ -127,6 +127,38 @@ jobs:
       - name: Build Production CPU Docker Image
         run: docker build -t ovic-eon-ers:ci .
 
-      - name: Smoke Test Container Import & Health Probe
+      - name: Verify container startup, readiness, access control and shutdown
         run: |
-          docker run --rm ovic-eon-ers:ci python -c "from eon_ers import ERSEngine; from eon_ers.live.server import create_live_app; app = create_live_app(); print('Docker container OK:', app.title)"
+          container=$(docker run -d --network none -e EON_ERS_API_AUTH=true ovic-eon-ers:ci)
+          trap 'docker rm -f "$container" >/dev/null' EXIT
+          docker exec -i "$container" python - <<'PYTHON'
+          import json
+          import os
+          import time
+          from urllib.error import HTTPError, URLError
+          from urllib.request import urlopen
+
+          assert os.getuid() != 0
+          origin = "http://127.0.0.1:8000"
+          for attempt in range(30):
+              try:
+                  with urlopen(origin + "/health", timeout=2) as response:
+                      if json.load(response)["is_running"]:
+                          break
+              except URLError:
+                  pass
+              time.sleep(1)
+          else:
+              raise RuntimeError("Container did not become healthy within the probe deadline")
+
+          with urlopen(origin + "/ready", timeout=2) as response:
+              ready = json.load(response)
+          assert ready["ready"] and not ready["qualified_inference_ready"]
+          try:
+              with urlopen(origin + "/api/models", timeout=2):
+                  raise AssertionError("Protected endpoint admitted an anonymous request")
+          except HTTPError as error:
+              assert error.code == 401, error.code
+          PYTHON
+          docker stop --timeout 15 "$container"
+          test "$(docker inspect --format '{{.State.ExitCode}}' "$container")" != 137
