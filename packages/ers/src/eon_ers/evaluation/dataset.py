@@ -261,6 +261,9 @@ class DatasetMetadata(BaseModel):
             "manifest_path": str(path.resolve()),
             "manifest_sha256": computed,
             "manifest_size_bytes": size,
+            "complete_recording_inventory": all(
+                len(recording_fields.get(sample_id, {})) == 2 for sample_id in inventory
+            ),
             "verified_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         }
         return True, f"Dataset manifest verified ({computed[:16]}...).", audit
