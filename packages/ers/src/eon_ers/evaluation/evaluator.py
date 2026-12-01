@@ -178,7 +178,7 @@ class ModelEvaluator:
         abstained_count = 0
 
         for _yt, p_dict in zip(y_true, predicted_probs, strict=True):
-            top_cat = max(p_dict, key=p_dict.get)  # type: ignore[arg-type]
+            top_cat = max(self.labels, key=p_dict.__getitem__)
             top_conf = p_dict[top_cat]
 
             k = len(self.labels)
@@ -342,6 +342,11 @@ class ModelEvaluator:
             "validation_record": val_record.model_dump(),
             "confusion_matrix": confusion_matrix,
             "labels": self.labels,
+            "confidence_threshold": self.confidence_threshold,
+            "abstentions_by_class": {
+                label: int(per_class[label]["support"]) - sum(row)
+                for label, row in zip(self.labels, confusion_matrix, strict=True)
+            },
         }
 
         return val_record, full_report
@@ -400,13 +405,11 @@ class ModelEvaluator:
         md.append("")
 
         md.append("## 5. Confusion Matrix")
-        header = "| True \\ Pred | " + " | ".join([f"`{lbl}`" for lbl in labels]) + " |"
-        sep = "|---|" + "|".join([":---:" for _ in labels]) + "|"
-        md.append(header)
-        md.append(sep)
-        for i, row_label in enumerate(labels):
-            row_vals = " | ".join([str(val) for val in cm[i]])
-            md.append(f"| `{row_label}` | {row_vals} |")
+        md.append("| True / Predicted | " + " | ".join(labels) + " | Abstained |")
+        md.append("|---|" + ":---:|" * (len(labels) + 1))
+        for label, row in zip(labels, cm, strict=True):
+            withheld = int(record["per_class_metrics"][label]["support"]) - sum(row)
+            md.append(f"| {label} | " + " | ".join(map(str, [*row, withheld])) + " |")
         md.append("")
 
         md.append("## 6. Validation Notes & Limitations")

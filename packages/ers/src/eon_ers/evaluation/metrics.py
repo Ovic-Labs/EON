@@ -115,6 +115,12 @@ def compute_classification_metrics(
         "macro_precision": round(macro_precision, 4),
         "macro_recall": round(macro_recall, 4),
         "macro_f1": round(macro_f1, 4),
+        "weighted_f1": round(
+            sum(supports[label] * f1 for label, f1 in zip(labels, f1s, strict=True))
+            / total_samples,
+            4,
+        ),
+        "coverage": round(float(cm_arr.sum()) / total_samples, 4),
         "total_samples": float(total_samples),
     }
 
