@@ -155,3 +155,19 @@ def test_manifest_tensor_contract_validation() -> None:
     ok, msg = manifest.validate_tensor_contracts(class_dim_mismatch_session)
     assert ok is False
     assert "shape mismatch" in msg.lower() or "class dimension mismatch" in msg.lower()
+
+
+def test_model_loader_checks_supplied_artifact_before_parsing(tmp_path: Path) -> None:
+    from eon_ers.exceptions import ERSModelIntegrityError
+    from eon_ers.models.loader import ModelLoader
+
+    manifest = ModelManifest.model_validate_json(
+        Path("packages/ers/models/facial_emotion_model.json").read_text()
+    )
+    manifest = manifest.model_copy(
+        update={"artifact_path": str(Path(manifest.artifact_path).resolve())}
+    )
+    candidate = tmp_path / "candidate.onnx"
+    candidate.write_bytes(b"unapproved candidate")
+    with pytest.raises(ERSModelIntegrityError, match="SHA-256 digest mismatch"):
+        ModelLoader.validate_and_load_onnx_weights(candidate, manifest)
