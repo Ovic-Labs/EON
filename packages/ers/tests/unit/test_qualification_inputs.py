@@ -162,3 +162,18 @@ def test_invalid_sensor_packet_does_not_extend_watchdog():
         robot.update(None)
     now[0] = 1.0
     assert robot.state == LinkState.STALE
+
+
+def test_default_live_service_starts_without_optional_inference_runtime(monkeypatch):
+    import sys
+
+    from eon_ers.live.server import create_live_app
+    from starlette.testclient import TestClient
+
+    monkeypatch.setitem(sys.modules, "onnxruntime", None)
+    monkeypatch.setenv("EON_ERS_API_AUTH", "true")
+    with TestClient(create_live_app()) as client:
+        assert client.get("/health").json()["is_running"]
+        ready = client.get("/ready").json()
+        assert ready["ready"] and not ready["qualified_inference_ready"]
+        assert client.get("/api/models").status_code == 401
