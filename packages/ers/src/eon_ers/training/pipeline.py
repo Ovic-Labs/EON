@@ -764,9 +764,8 @@ class ModelTrainingPipeline:
                 message=f"Independent holdout evaluation executed on {len(y_true_test)} test samples.",
                 details={"samples_evaluated": len(y_true_test), "status": "COMPLETED"},
             )
-            inventory_verified = bool(archive_audit.get("manifest_audit")) and all(
-                row.metadata.get("session_id") and row.metadata.get("content_sha256")
-                for row in raw_samples
+            inventory_verified = archive_audit.get("manifest_audit", {}).get(
+                "complete_recording_inventory", False
             )
             all_stages_ok = prior_stages_before_11_ok and inventory_verified
             val_record, report = evaluator.evaluate_predictions(
