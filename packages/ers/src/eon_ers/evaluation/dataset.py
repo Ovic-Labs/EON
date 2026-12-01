@@ -555,6 +555,15 @@ def create_subject_independent_partition(
     """Partition samples into train/val/test by subject ID to guarantee zero speaker/actor leakage."""
     validate_samples_collection(samples)
 
+    if (
+        not 0 < test_subject_ratio < 1
+        or not 0 < val_subject_ratio < 1
+        or test_subject_ratio + val_subject_ratio >= 1
+    ):
+        raise ValueError(
+            "Validation and test fractions must be positive and leave training subjects"
+        )
+    samples = sorted(samples, key=lambda sample: sample.sample_id)
     unique_subjects = sorted({s.subject_id for s in samples})
     if len(unique_subjects) < 3:
         raise ValueError(
