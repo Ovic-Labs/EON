@@ -1,5 +1,25 @@
 # Test and performance evidence
 
+1 December 2026 · Implementation on `main` · [`4e42d55fbdc22edc220e0e4be2c030b1d961d0b1`](https://github.com/Ovic-Labs/EON/commit/4e42d55fbdc22edc220e0e4be2c030b1d961d0b1)
+
+Python 3.11 and 3.12 each passed 248 tests with one module skipped and one warning. The matrix omits Playwright from its Python environment. The dedicated Chromium job passed all three browser tests with simulated media. Lint, formatting, ERS mypy, pip-audit, CPU container checks and clean wheel and source installation jobs passed. [ERS CI 46571621089](https://github.com/Ovic-Labs/EON/actions/runs/46571621089).
+
+The installed wheel completed 100 sequential and 1,000 eight-worker scripted turns without errors. Sequential p50/p95/p99 were 2.63/4.21/4.84 ms at 345.16 turns/s. Concurrent values were 43.97/65.00/125.30 ms at 175.18 turns/s. Process CPU times were 0.28 and 8.91 seconds. Process peak RSS reached 118452 and 122420 KiB. Each request created a temporary SQLite store. Measurements used inclusive percentiles and exclude media inference, network, speech and actuation.
+
+The real Chromium job passed the full simulated-media lifecycle and device telemetry, permission denial and WebSocket recovery, and API authentication and responsive desktop/mobile tests. Default service startup in a checkout previously failed when ONNX Runtime was absent. The factory now starts with the default ERS configuration. An explicit deployment can still supply weights. A real local HTTP probe confirmed liveness, service readiness, unqualified inference and denial of anonymous model access. Physical devices, keyboard-only and screen-reader acceptance on the OEM installation remain open.
+
+Local Python 3.12.14 passed 99 focused tests, with external AnyIO and Starlette deprecations. A separate optional-runtime run returned 106 passes, 4 failures and 27 setup errors because ONNX Runtime was absent. The local browser run returned 14 passes and 3 failures because the system Chromium executable was missing. The remote browser and ML jobs exercised those paths. Local package builds produced eight wheels and eight sdists. The clean unified wheel passed pip check and eon-sdk-check outside the checkout.
+
+Focused reproduction from the checkout in Bash:
+
+```sh
+python -m pytest -q packages/ers/tests/unit/test_{qualification_inputs,ems,ere,pse,sie,erg_hbu,robot_interaction,deployment_lease}.py packages/ers/tests/unit/test_onnx_contract_safety.py::test_model_loader_checks_supplied_artifact_before_parsing packages/ers/tests/privacy
+```
+
+One-minute continuous installed-SDK fixture run. Recorded turns, elapsed seconds, p50/p95/p99 milliseconds, process CPU seconds and peak RSS KiB respectively: `24413 60.00565556799995 [1.97, 4.34, 8.94] 58.96 123500`. Target-duration soak remains open.
+
+## Historical evidence through 29 November
+
 28 November 2026 · Unified SDK 0.2.1 · Locally tested implementation `8dd4e94535641309509d48bfd89ccbc540e60aff` · Upstream base `97496b753f877c212f7f05d6a72092e1b98231d1`.
 
 Linux x86-64, Python 3.12.14. Commands below are relative to the repository unless indicated.
