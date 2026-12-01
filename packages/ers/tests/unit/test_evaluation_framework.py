@@ -131,6 +131,8 @@ def test_model_evaluator_qualification_rules(tmp_path: Path) -> None:
     # Must fail qualification because: synthetic dataset, unverified provenance, low F1
     assert record.is_validated is False
     assert record.abstention_rate == 1.0
+    assert full_report["abstentions_by_class"] == dict.fromkeys(LABELS, 1)
+    assert full_report["confidence_threshold"] == evaluator.confidence_threshold
     assert any("unverified provenance" in note.lower() for note in record.validation_notes)
     assert any("synthetic validation fixtures" in note.lower() for note in record.validation_notes)
 
@@ -138,3 +140,29 @@ def test_model_evaluator_qualification_rules(tmp_path: Path) -> None:
     md = evaluator.generate_markdown_report(full_report)
     assert "# Model Evaluation & Qualification Report" in md
     assert "UNVALIDATED / RESTRICTED" in md
+
+
+def test_weighted_f1_and_coverage_include_abstentions():
+    metrics, classes, cm = compute_classification_metrics(
+        ["a", "a", "a", "b"], ["a", "a", "insufficient_evidence", "a"], ["a", "b"]
+    )
+    assert metrics["weighted_f1"] == 0.5
+    assert metrics["coverage"] == 0.75
+    assert classes["a"]["support"] == 3
+    assert cm == [[2, 0], [1, 0]]
+
+
+def test_seeded_split_is_reproducible_after_inventory_reordering():
+    from eon_ers.evaluation.dataset import EvaluationSample, create_subject_independent_partition
+
+    samples = [
+        EvaluationSample(sample_id=str(i), subject_id=str(i // 2), label="neutral")
+        for i in range(20)
+    ]
+    first = create_subject_independent_partition(samples)
+    second = create_subject_independent_partition(list(reversed(samples)))
+    assert first.train_samples == second.train_samples
+    assert first.val_samples == second.val_samples
+    assert first.test_samples == second.test_samples
+    assert first.train_subjects.isdisjoint(first.val_subjects | first.test_subjects)
+    assert first.val_subjects.isdisjoint(first.test_subjects)

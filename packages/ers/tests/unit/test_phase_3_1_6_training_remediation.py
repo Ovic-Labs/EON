@@ -17,6 +17,7 @@ Remediates all remaining training, dataset integrity, and evaluation gaps:
 from __future__ import annotations
 
 import hashlib
+import json
 from pathlib import Path
 
 import numpy as np
@@ -576,6 +577,19 @@ def test_complete_15_stage_pipeline_with_real_training(tmp_path: Path) -> None:
 
     # Verify Stage 11 executed real holdout inference
     assert stage_map[TrainingPipelineStage.STAGE_11_TEST_EVALUATION].success is True
+
+    output = tmp_path / "holdout"
+    pipeline.save_evaluation(output)
+    report = json.loads((output / "evaluation.json").read_text())
+    assert report["protocol"]["dataset_version"] == dataset_meta.version
+    assert report["protocol"]["archive_sha256"] == archive_sha
+    assert (
+        report["protocol"]["artifact_sha256"] == hashlib.sha256(model_file.read_bytes()).hexdigest()
+    )
+    assert report["validation_record"]["is_validated"] is False
+    assert "Weighted F1" in (output / "evaluation.md").read_text()
+    with pytest.raises(FileExistsError):
+        pipeline.save_evaluation(output)
 
     # Validation record generated
     assert val_record is not None
