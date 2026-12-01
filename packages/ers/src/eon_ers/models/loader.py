@@ -60,7 +60,8 @@ class ModelLoader:
         if not path.is_file():
             raise ERSModelUnavailableError(f"Model weights file '{path}' does not exist.")
 
-        file_size = path.stat().st_size
+        artifact = path.read_bytes()
+        file_size = len(artifact)
         if file_size == 0:
             raise ERSModelIntegrityError(f"Model weights file '{path}' is empty (0 bytes).")
 
@@ -85,17 +86,10 @@ class ModelLoader:
                         f"Incompatible model major version {major_ver} ('{manifest.version}') for '{manifest.model_id}'; supported={sorted(supported_major_versions)}."
                     )
 
-        # Compute file SHA-256
-        hasher = hashlib.sha256()
-        with open(path, "rb") as f:
-            while chunk := f.read(65536):
-                hasher.update(chunk)
-        computed_sha256 = hasher.hexdigest().lower()
+        computed_sha256 = hashlib.sha256(artifact).hexdigest()
 
         if manifest is not None and verify_manifest_checksum:
-            if not manifest.verify_integrity(
-                base_dir=str(path.parent) if not os.path.isabs(manifest.artifact_path) else None
-            ):
+            if computed_sha256 != manifest.sha256_checksum.strip().lower():
                 raise ERSModelIntegrityError(
                     f"Model integrity verification failed for '{manifest.model_id}'. "
                     f"SHA-256 digest mismatch against manifest!"
@@ -114,7 +108,7 @@ class ModelLoader:
             import onnx
             from onnx import TensorProto, numpy_helper
 
-            onnx_model = onnx.load(str(path), load_external_data=False)
+            onnx_model = onnx.load_model_from_string(artifact)
             onnx.checker.check_model(onnx_model)
 
             if len(onnx_model.graph.node) == 0:
@@ -125,15 +119,8 @@ class ModelLoader:
             for tensor in onnx_model.graph.initializer:
                 initializer_count += 1
                 if tensor.data_location == TensorProto.EXTERNAL:
-                    ext_entries = {kv.key: kv.value for kv in tensor.external_data}
-                    ext_loc = ext_entries.get("location", "")
-                    ext_file = path.parent / ext_loc
-                    if not ext_loc or not ext_file.is_file() or ext_file.stat().st_size == 0:
-                        raise ERSModelIntegrityError(
-                            f"Partially loaded ONNX weights: external tensor '{tensor.name}' missing or empty at '{ext_file}'."
-                        )
-                    onnx.external_data_helper.load_external_data_for_tensor(
-                        tensor, str(path.parent)
+                    raise ERSModelIntegrityError(
+                        "The artifact digest does not cover external tensor weights."
                     )
 
                 arr = numpy_helper.to_array(tensor)
@@ -159,12 +146,13 @@ class ModelLoader:
         try:
             import onnxruntime as ort
 
+            ort.disable_telemetry_events()
             so = ort.SessionOptions()
             so.intra_op_num_threads = num_threads
             so.inter_op_num_threads = 1
             so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
             session = ort.InferenceSession(
-                str(path), sess_options=so, providers=["CPUExecutionProvider"]
+                artifact, sess_options=so, providers=["CPUExecutionProvider"]
             )
         except Exception as exc:
             raise ERSModelIntegrityError(
@@ -250,19 +238,11 @@ class ModelLoader:
                 f"Model file '{path}' for model '{manifest.model_id}' does not exist."
             )
 
-        # Mandatory cryptographic integrity check
-        if not manifest.verify_integrity(base_dir):
-            raise ERSModelIntegrityError(
-                f"Model integrity verification failed for '{manifest.model_id}'. "
-                f"SHA-256 digest mismatch against manifest!"
-            )
-
         session, _ = ModelLoader.validate_and_load_onnx_weights(
             artifact_path=path,
             manifest=manifest,
             num_threads=num_threads,
             expected_classes=expected_classes,
-            verify_manifest_checksum=False,  # already verified above with base_dir
             expected_modality=expected_modality,
             supported_major_versions=supported_major_versions,
         )
