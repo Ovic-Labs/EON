@@ -20,9 +20,7 @@ Implements an end-to-end scientific workflow:
 
 from __future__ import annotations
 
-import hashlib
 import logging
-import os
 import time
 import warnings
 from enum import Enum
@@ -625,7 +623,7 @@ class ModelTrainingPipeline:
             verify_checksum_in_stage14 = not train_new_model or is_valid_sha256_digest(
                 self.model_manifest.sha256_checksum
             )
-            _, contract_details = ModelLoader.validate_and_load_onnx_weights(
+            session, contract_details = ModelLoader.validate_and_load_onnx_weights(
                 artifact_path=effective_weights_path,
                 manifest=self.model_manifest,
                 num_threads=1,
@@ -666,13 +664,6 @@ class ModelTrainingPipeline:
             inference_error = "Holdout inference blocked: ONNX weights failed export, import, or contract verification."
         else:
             try:
-                import onnxruntime as ort
-
-                so = ort.SessionOptions()
-                so.intra_op_num_threads = 1
-                session = ort.InferenceSession(
-                    effective_weights_path, sess_options=so, providers=["CPUExecutionProvider"]
-                )
                 input_name = session.get_inputs()[0].name
                 expected_shape = self.model_manifest.input_specification.get("shape")
 
@@ -716,14 +707,8 @@ class ModelTrainingPipeline:
             except Exception as exc:
                 inference_error = f"Model inference execution failed: {exc}"
 
-        # Compute current artifact SHA-256 safely if file exists
-        artifact_sha256 = "0" * 64
-        if os.path.isfile(effective_weights_path):
-            hasher = hashlib.sha256()
-            with open(effective_weights_path, "rb") as f:
-                while chunk := f.read(65536):
-                    hasher.update(chunk)
-            artifact_sha256 = hasher.hexdigest().lower()
+        # Bind evaluation evidence to the session that produced the predictions.
+        artifact_sha256 = contract_details.get("sha256_checksum", "0" * 64)
 
         # Check all upstream stages before Stage 11
         prior_stages_before_11_ok = all(r.success for r in self.stage_results)
