@@ -119,3 +119,46 @@ def test_manifest_binds_recording_metadata(tmp_path, key, value):
     assert not meta.verify_manifest(
         path, digest, samples=[sample.model_copy(update={"metadata": {key: "changed"}})]
     )[0]
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"sample_rate": True},
+        {"sample_rate": 7999},
+        {"sample_rate": 192001},
+        {"pcm": b"x"},
+        {"pcm": b""},
+        {"pcm": bytearray(2)},
+        {"jpeg": b"invalid"},
+        {"jpeg": b"\xff\xd8" + bytes(10 * 1024 * 1024)},
+    ],
+    ids=[
+        "boolean-rate",
+        "low-rate",
+        "high-rate",
+        "partial-pcm",
+        "empty-pcm",
+        "mutable-pcm",
+        "invalid-jpeg",
+        "oversized-jpeg",
+    ],
+)
+def test_sensor_frame_rejects_invalid_payload(fields):
+    from ovic_eon.hardware import SensorFrame
+
+    with pytest.raises(ValueError):
+        SensorFrame(**fields)
+
+
+def test_invalid_sensor_packet_does_not_extend_watchdog():
+    from ovic_eon.hardware import LinkState, SimulatedRobot
+
+    now = [0.0]
+    robot = SimulatedRobot(timeout=1, clock=lambda: now[0])
+    robot.connect()
+    now[0] = 0.75
+    with pytest.raises(TypeError):
+        robot.update(None)
+    now[0] = 1.0
+    assert robot.state == LinkState.STALE
