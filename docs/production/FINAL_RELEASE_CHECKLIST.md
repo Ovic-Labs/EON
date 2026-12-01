@@ -1,5 +1,15 @@
 # Release evidence and required approvals
 
+1 December 2026 · Implementation on `main` · [`4e42d55fbdc22edc220e0e4be2c030b1d961d0b1`](https://github.com/Ovic-Labs/EON/commit/4e42d55fbdc22edc220e0e4be2c030b1d961d0b1)
+
+Python 3.11 and 3.12 each passed 248 tests with one module skipped and one warning. The matrix omits Playwright from its Python environment. The dedicated Chromium job passed all three browser tests with simulated media. Lint, formatting, ERS mypy, pip-audit, CPU container checks and clean wheel and source installation jobs passed. [ERS CI 46571621089](https://github.com/Ovic-Labs/EON/actions/runs/46571621089).
+
+GitHub showed zero open code-scanning alerts on main (two closed), zero open Dependabot alerts and zero open secret-scanning alerts. The dependency audit found no known vulnerabilities in its installed environment. CodeQL succeeded. The simulator enforces packet bounds and the default server enforces configured authentication without requiring the ML runtime. Container image CVE coverage, deployment-specific access control, TLS, backup retention and key rotation remain open. [CodeQL 46571620586](https://github.com/Ovic-Labs/EON/actions/runs/46571620586).
+
+**Hold v0.2.2.** SDK metadata remains 0.2.1. Staging operations, OEM hardware and independently evaluated commercial models require owner evidence. No package or release was published.
+
+## Historical evidence through 29 November
+
 28 November 2026 · Unified SDK 0.2.1 · Locally tested implementation `8dd4e94535641309509d48bfd89ccbc540e60aff` · Upstream base `97496b753f877c212f7f05d6a72092e1b98231d1`.
 
 | Check | Evidence required before promotion | State |

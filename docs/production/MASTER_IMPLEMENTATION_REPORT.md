@@ -1,5 +1,15 @@
 # Engineering remediation
 
+1 December 2026 · Implementation on `main` · [`4e42d55fbdc22edc220e0e4be2c030b1d961d0b1`](https://github.com/Ovic-Labs/EON/commit/4e42d55fbdc22edc220e0e4be2c030b1d961d0b1)
+
+The clean installed wheel returned ERS `model_unvalidated`, EMS `available`, HBU `explain`, ERE `explain`, PSE `professional`, SIE `completed` and ERG “I hear that this is difficult. Open the setup screen.” The request included an explicit self-report and host-approved text. EMS encrypted backup restoration, deletion and scoped retrieval, ERE strategy selection, PSE profiles, SIE interruption/timeouts, ERG bounded output and HBU request grammar are covered by the engine suite.
+
+The real Chromium job passed the full simulated-media lifecycle and device telemetry, permission denial and WebSocket recovery, and API authentication and responsive desktop/mobile tests. Default service startup in a checkout previously failed when ONNX Runtime was absent. The factory now starts with the default ERS configuration. An explicit deployment can still supply weights. A real local HTTP probe confirmed liveness, service readiness, unqualified inference and denial of anonymous model access. Physical devices, keyboard-only and screen-reader acceptance on the OEM installation remain open.
+
+Python 3.11 and 3.12 each passed 248 tests with one module skipped and one warning. The matrix omits Playwright from its Python environment. The dedicated Chromium job passed all three browser tests with simulated media. Lint, formatting, ERS mypy, pip-audit, CPU container checks and clean wheel and source installation jobs passed. [ERS CI 46571621089](https://github.com/Ovic-Labs/EON/actions/runs/46571621089).
+
+## Historical evidence through 29 November
+
 28 November 2026 · Unified SDK 0.2.1 · Locally tested implementation `8dd4e94535641309509d48bfd89ccbc540e60aff` · Upstream base `97496b753f877c212f7f05d6a72092e1b98231d1`.
 
 | Commit | Changed components | Root cause and correction |
