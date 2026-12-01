@@ -58,13 +58,7 @@ def create_live_app(
     if engine is not None:
         ers_engine = engine
     else:
-        ers_engine = ERSEngine(
-            ERSConfig(
-                facial_model_path="packages/ers/models/facial_emotion_model.onnx",
-                speech_model_path="packages/ers/models/speech_emotion_model.onnx",
-                require_api_auth=env_auth,
-            )
-        )
+        ers_engine = ERSEngine(ERSConfig(require_api_auth=env_auth))
     manager = session_manager or LiveSessionManager(ers_engine)
     auth = auth_manager or APIKeyAuthManager(
         require_auth=(ers_engine.config.require_api_auth or env_auth)
