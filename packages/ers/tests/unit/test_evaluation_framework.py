@@ -166,3 +166,23 @@ def test_seeded_split_is_reproducible_after_inventory_reordering():
     assert first.test_samples == second.test_samples
     assert first.train_subjects.isdisjoint(first.val_subjects | first.test_subjects)
     assert first.val_subjects.isdisjoint(first.test_subjects)
+
+
+def test_inventory_gate_requires_recording_fields_in_the_pinned_file(tmp_path):
+    import hashlib
+    import json
+
+    from eon_ers.evaluation.dataset import CREMA_D_METADATA, EvaluationSample
+
+    row = {"sample_id": "sample", "subject_id": "person", "label": "neutral"}
+    metadata = {"session_id": "recording", "content_sha256": hashlib.sha256(b"content").hexdigest()}
+    sample = EvaluationSample(**row, metadata=metadata)
+    path = tmp_path / "inventory.json"
+    for fields in ({}, {"session_id": "recording"}, metadata):
+        payload = json.dumps([{**row, **fields}]).encode()
+        path.write_bytes(payload)
+        ok, _, audit = CREMA_D_METADATA.verify_manifest(
+            path, hashlib.sha256(payload).hexdigest(), samples=[sample]
+        )
+        assert ok
+        assert audit["complete_recording_inventory"] == (fields == metadata)
