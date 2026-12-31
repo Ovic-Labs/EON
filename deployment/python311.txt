@@ -23,7 +23,7 @@ pytest==9.2.0
 PyYAML==6.0.4
 referencing==0.37.0
 rpds-py==2026.9.1
-ruff==0.17.6
+ruff==0.17.8
 scipy==1.17.1
 setuptools==84.2.1
 soundfile==0.14.0
