@@ -3,6 +3,7 @@
 import os
 import platform
 import sys
+from dataclasses import asdict
 from importlib.metadata import version
 from pathlib import Path
 from time import perf_counter
@@ -36,11 +37,25 @@ def timed(fn, n=200):
     )
 
 
+def canonical_grid(values):
+    # Only synthetic fixtures use a fixed decimal grid. BLAS, FFT and libm
+    # implementations can differ at the last bits of float64, even on x86.
+    # Passing through integers also gives signed zeros the same encoding.
+    if not np.all(np.isfinite(values)) or np.any(np.abs(values) > 100):
+        raise ValueError("Invalid synthetic parameters")
+    scale = 10**7
+    return np.rint(values * scale).astype(np.int64) / scale
+
+
 def train(root, kind):
     c = corpus(kind)
     cfg = Config(lr=0.008, epochs=50, patience=15)
     w, meta = fit(c, cfg, root / "experiments" / kind, kind + "_fixture")
+    w = [canonical_grid(a) for a in w]
     policy, centers, cal = calibrate(c, w)
+    centers = canonical_grid(centers)
+    policy = type(policy)(**{k: round(v, 7) for k, v in asdict(policy).items()})
+    cal["policy"] = asdict(policy)
     x, y = c.partitions["test"]
 
     def evaluate(features, weights=w, temp=policy.temperature):
