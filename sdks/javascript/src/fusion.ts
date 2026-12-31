@@ -98,8 +98,8 @@ export function normalize(event: Observation) {
       r.metadata.taxonomy_version === "1.0.0" &&
       r.metadata.sha256 ===
         (audio
-          ? "19134d33eff1c6ffdaa401047a6619cd9d4f0653484226f990d95f2de5e1479e"
-          : "c0d2927b657ab9e50abeb9d774e4958afc67dae63dab9859e5ed65d91320e0be") &&
+          ? "f3bcea263647cb00a3ba3b291d5e25180a4ef5ed6d96d54757b82357d86dbdf4"
+          : "ff4d93723e592826dc54e8f8291fe39ee4a052a5b8403cc0617f7aa0ced1982e") &&
       r.metadata.labels?.length === 3 &&
       labels.every((l, i) => r.metadata.labels[i] === l) &&
       Number.isSafeInteger(r.timestamp_us) &&

@@ -15,8 +15,8 @@ if (!root) throw new Error("Provide a registry");
 const sdk = await ERS.load({ device: "cpu" });
 try {
     for (const [kind, pin] of Object.entries({
-        vision: "c0d2927b657ab9e50abeb9d774e4958afc67dae63dab9859e5ed65d91320e0be",
-        audio: "19134d33eff1c6ffdaa401047a6619cd9d4f0653484226f990d95f2de5e1479e",
+        vision: "ff4d93723e592826dc54e8f8291fe39ee4a052a5b8403cc0617f7aa0ced1982e",
+        audio: "f3bcea263647cb00a3ba3b291d5e25180a4ef5ed6d96d54757b82357d86dbdf4",
     })) {
         sdk.loadModel(
             readFileSync(
