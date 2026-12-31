@@ -61,10 +61,10 @@ inline std::optional<Scores> normalize(const Observation &v) {
   require(static_cast<size_t>(v.kind) < 3 && m.modality == base &&
           m.model_id == "ers-" + base + "-synthetic" &&
           m.model_version == "0.1.0" && m.scope == "synthetic" &&
-          m.sha256 == (audio ? "19134d33eff1c6ffdaa401047a6619cd9d4f0653484226f"
-                               "990d95f2de5e1479e"
-                             : "c0d2927b657ab9e50abeb9d774e4958afc67dae63dab985"
-                               "9e5ed65d91320e0be") &&
+          m.sha256 == (audio ? "f3bcea263647cb00a3ba3b291d5e25180a4ef5ed6d96d54"
+                               "757b82357d86dbdf4"
+                             : "ff4d93723e592826dc54e8f8291fe39ee4a052a5b8403cc"
+                               "0617f7aa0ced1982e") &&
           m.labels == (audio ? std::vector<std::string>{"tone_down",
                                                         "tone_level", "tone_up"}
                              : std::vector<std::string>{"icon_up", "icon_flat",

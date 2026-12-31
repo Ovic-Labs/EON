@@ -125,7 +125,7 @@ test("prepared SDK and bounded batch", async () => {
   );
   sdk.loadModel(
     file,
-    "c0d2927b657ab9e50abeb9d774e4958afc67dae63dab9859e5ed65d91320e0be",
+    "ff4d93723e592826dc54e8f8291fe39ee4a052a5b8403cc0617f7aa0ced1982e",
     true,
   );
   const grid = { features: new Float64Array(256), quality: 1, timestamp_us: 3 };
