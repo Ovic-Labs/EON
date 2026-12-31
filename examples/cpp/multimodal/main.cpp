@@ -8,14 +8,14 @@ int main() {
     sdk.load_model(
         Kind::vision,
         "tests/models/registry/ers-vision-synthetic/0.1.0/weights.eon",
-        "c0d2927b657ab9e50abeb9d774e4958afc67dae63dab9859e5ed65d91320e0be",
+        "ff4d93723e592826dc54e8f8291fe39ee4a052a5b8403cc0617f7aa0ced1982e",
         true);
     std::array<double, 256> x{};
     auto v = sdk.analyze({Kind::video, x, 1, 100000});
     sdk.load_model(
         Kind::audio,
         "tests/models/registry/ers-audio-synthetic/0.1.0/weights.eon",
-        "19134d33eff1c6ffdaa401047a6619cd9d4f0653484226f990d95f2de5e1479e",
+        "f3bcea263647cb00a3ba3b291d5e25180a4ef5ed6d96d54757b82357d86dbdf4",
         true);
     auto a = sdk.analyze({Kind::audio, x, 1, 100000});
     std::array rows{v, a};
