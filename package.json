@@ -10,7 +10,7 @@
     "lint": "eslint sdks/javascript/src && prettier --check sdks/javascript/src sdks/javascript/tests"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.6.12",
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1",
     "eslint": "^10.17.0",
