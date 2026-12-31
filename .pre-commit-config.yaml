@@ -1,0 +1,13 @@
+repos:
+  - repo: local
+    hooks:
+      - id: ruff
+        name: Python checks
+        entry: ruff check
+        language: system
+        types: [python]
+      - id: contract
+        name: Repository consistency
+        entry: python scripts/verify.py
+        language: system
+        pass_filenames: false

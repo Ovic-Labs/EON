@@ -1,0 +1,24 @@
+{
+  "name": "@ovic-labs/eon-ers",
+  "version": "0.6.1",
+  "type": "module",
+  "description":"OVIC EON local prepared-grid inference for Node.js",
+  "license":"UNLICENSED",
+  "author":"OVIC Labs",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test tests/sdk.test.mjs"
+  }
+}

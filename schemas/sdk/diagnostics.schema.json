@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ovic:ers:1.0.0:sdk:diagnostics",
+  "type": "object",
+  "properties": {
+    "health": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "sdk_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "state": {
+          "enum": [
+            "UNINITIALIZED",
+            "READY",
+            "STOPPED"
+          ]
+        },
+        "backend": {
+          "const": "cpu"
+        },
+        "prepared": {
+          "type": "boolean"
+        },
+        "media": {
+          "type": "boolean"
+        },
+        "streaming": {
+          "type": "boolean"
+        },
+        "loaded": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "vision",
+              "audio"
+            ]
+          },
+          "maxItems": 2,
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "production_qualified": {
+          "const": false
+        }
+      },
+      "required": [
+        "schema_version",
+        "sdk_version",
+        "state",
+        "backend",
+        "prepared",
+        "media",
+        "streaming",
+        "loaded",
+        "production_qualified"
+      ],
+      "additionalProperties": false
+    },
+    "python": {
+      "type": "string"
+    },
+    "system": {
+      "type": "string"
+    },
+    "architecture": {
+      "type": "string"
+    },
+    "logical_cpus": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "available_bytes": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "dependencies": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "registry": {
+      "enum": [
+        "UNCONFIGURED",
+        "AVAILABLE",
+        "UNAVAILABLE"
+      ]
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "schema_version": {
+            "const": "1.0.0"
+          },
+          "model_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "model_version": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+          },
+          "modality": {
+            "enum": [
+              "vision",
+              "audio"
+            ]
+          },
+          "stage": {
+            "enum": [
+              "EXPERIMENTAL",
+              "TRAINED",
+              "VALIDATED",
+              "RELEASE_CANDIDATE",
+              "PRODUCTION_QUALIFIED",
+              "UNAVAILABLE"
+            ]
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "compatible": {
+            "type": "boolean"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "enum": [
+                  "research",
+                  "synthetic"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "side": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 12,
+                "maximum": 32
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "schema_version",
+          "model_id",
+          "model_version",
+          "modality",
+          "stage",
+          "available",
+          "compatible",
+          "sha256",
+          "scope",
+          "side"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 128,
+      "minItems": 0
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 256,
+      "minItems": 0
+    }
+  },
+  "required": [
+    "health",
+    "python",
+    "system",
+    "architecture",
+    "logical_cpus",
+    "available_bytes",
+    "dependencies",
+    "registry",
+    "models",
+    "issues"
+  ],
+  "additionalProperties": false
+}

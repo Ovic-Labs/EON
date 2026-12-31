@@ -1,0 +1,360 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ovic:ers:1.0.0:sdk:export",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "decision": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "else": {
+        "properties": {
+          "scores": {
+            "minItems": 3
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "category": {
+            "const": "INSUFFICIENT_EVIDENCE"
+          }
+        }
+      },
+      "properties": {
+        "category": {
+          "enum": [
+            "fixture_up",
+            "fixture_down",
+            "fixture_level",
+            "INSUFFICIENT_EVIDENCE",
+            "AMBIGUOUS_MULTIMODAL_EVIDENCE"
+          ]
+        },
+        "conflict": {
+          "enum": [
+            "SIGNIFICANT_DISAGREEMENT",
+            "MINOR_DISAGREEMENT",
+            "UNASSESSABLE",
+            "INSUFFICIENT_INFORMATION",
+            "NO_CONFLICT_DETECTED"
+          ]
+        },
+        "distance": {
+          "anyOf": [
+            {
+              "maximum": 1.000000001,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "probabilities_validated": {
+          "const": false
+        },
+        "schema_version": {
+          "const": "1.0"
+        },
+        "scores": {
+          "oneOf": [
+            {
+              "items": {
+                "maximum": 1.000000001,
+                "minimum": 0,
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "maxItems": 0,
+              "type": "array"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "FAILED",
+            "CANCELLED",
+            "PARTIALLY_COMPLETED",
+            "COMPLETED"
+          ]
+        },
+        "strategy": {
+          "enum": [
+            "full",
+            "late",
+            "reliability",
+            "uncertainty",
+            "temporal",
+            "missing"
+          ]
+        },
+        "weights": {
+          "items": {
+            "maximum": 1.000000001,
+            "minimum": 0,
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "status",
+        "category",
+        "scores",
+        "strategy",
+        "weights",
+        "probabilities_validated",
+        "conflict",
+        "distance"
+      ],
+      "then": {
+        "properties": {
+          "scores": {
+            "maxItems": 0
+          },
+          "weights": {
+            "items": {
+              "const": 0
+            }
+          }
+        }
+      },
+      "type": "object"
+    },
+    "evidence": {
+      "type": "array",
+      "maxItems": 1026,
+      "items": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "confidence": {
+            "anyOf": [
+              {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "end_us": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "frame_index": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "input_quality": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "metadata": {
+            "additionalProperties": false,
+            "properties": {
+              "labels": {
+                "items": {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9_-]+$",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "probabilities": {
+                "items": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "scope": {
+                "enum": [
+                  "synthetic",
+                  "research"
+                ]
+              },
+              "sha256": {
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              "taxonomy_version": {
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "sha256",
+              "labels",
+              "probabilities",
+              "scope",
+              "taxonomy_version"
+            ],
+            "type": "object"
+          },
+          "modality": {
+            "enum": [
+              "vision",
+              "audio",
+              "video"
+            ]
+          },
+          "model": {
+            "additionalProperties": false,
+            "properties": {
+              "model_id": {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_-]+$",
+                "type": "string"
+              },
+              "model_version": {
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              "stage": {
+                "enum": [
+                  "TRAINED"
+                ]
+              }
+            },
+            "required": [
+              "model_id",
+              "model_version",
+              "stage"
+            ],
+            "type": "object"
+          },
+          "prediction": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "label_id": {
+                    "maxLength": 128,
+                    "minLength": 1,
+                    "pattern": "^[A-Za-z0-9_-]+$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "label_id"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schema_version": {
+            "const": "1.0.0"
+          },
+          "status": {
+            "enum": [
+              "success",
+              "abstained"
+            ]
+          },
+          "timestamp_us": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "uncertainty": {
+            "additionalProperties": false,
+            "properties": {
+              "calibration": {
+                "enum": [
+                  "experimental_temperature"
+                ]
+              },
+              "entropy": {
+                "anyOf": [
+                  {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "status": {
+                "enum": [
+                  "unknown",
+                  "ambiguous",
+                  "insufficient_evidence",
+                  "accepted"
+                ]
+              }
+            },
+            "required": [
+              "status",
+              "entropy",
+              "calibration"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "schema_version",
+          "modality",
+          "status",
+          "prediction",
+          "confidence",
+          "uncertainty",
+          "model",
+          "input_quality",
+          "timestamp_us",
+          "end_us",
+          "frame_index",
+          "metadata"
+        ],
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "decision",
+    "evidence"
+  ],
+  "additionalProperties": false
+}

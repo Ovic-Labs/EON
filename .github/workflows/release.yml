@@ -1,0 +1,37 @@
+name: Source package verification
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Proposed vMAJOR.MINOR.PATCH (validation only)
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Verify versions and build local packages
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          python scripts/version_gate.py "$TAG"
+          python -m pip install -r requirements-dev.txt
+          python scripts/verify.py
+          python ems/qualification/manifest.py
+          python -m build --outdir build/release sdks/python
+          npm ci --ignore-scripts
+          npm run build
+          npm pack -w @ovic-labs/eon-ers --pack-destination build/release
+          python scripts/release_check.py build/release

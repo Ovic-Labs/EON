@@ -6,7 +6,7 @@
 
 **Local analysis of facial expressions and vocal delivery, with optional memory**
 
-[Architecture](#architecture) · [Recognition](#emotion-recognition-system) · [Memory](#emotional-memory-system) · [Interpreting results](#interpreting-results) · [Project information](#project-information)
+[Quick start](#quick-start) · [Architecture](#architecture) · [Recognition](#emotion-recognition-system) · [Memory](#emotional-memory-system) · [Interpreting results](#interpreting-results) · [Project information](#project-information)
 
 </div>
 
@@ -14,7 +14,37 @@ OVIC EON helps developers trace a model’s decision from a live stream or recor
 
 The **Emotion Recognition System (ERS)** analyzes observable cues on a local CPU. The **Emotional Memory System (EMS)** lets authorized applications retain selected observations with their source, timing and uncertainty. ERS can run independently, with saving switched off.
 
-> **Repository scope** · This is the public overview of OVIC Labs’ engineering preview. The implementation is private. This repository contains no runnable software, model weights, datasets or research reports.
+> **Source preview** · ERS 0.6.1 and EMS 0.1.0 are available for inspection under the [OVIC Labs license](LICENSE). Model weights, datasets and private reports are excluded. This is an experimental engineering build.
+
+## Quick start
+
+Clone the repository and open its root directory. Use Python 3.12 in a fresh virtual environment. Activate it with `.venv\Scripts\Activate.ps1` on Windows or `source .venv/bin/activate` on macOS or Linux after running `python -m venv .venv`.
+
+Use a trusted workstation. Review [model terms](THIRD_PARTY_NOTICES.md) before installing optional weights.
+
+```sh
+python -m pip install "./sdks/python[signals]" -r preview/requirements.txt
+python -m preview.install_models
+python -m preview
+```
+
+Open [Audio Testing](http://127.0.0.1:8765/#audio) and choose **Start live audio**, **Start recording** or WAV/FLAC upload. Stop capture before leaving. The loopback preview uses uncalibrated experimental models. Estimates describe observable cues and cannot establish internal emotions. Use only authorized media.
+
+Check `/api/health` with `X-ERS: preview-v1`. POST `/api/infer` from the same origin with a fresh 32-character lowercase hex `X-Request-ID`, `X-Parts` mapping modalities to byte counts and concatenated binary inputs in that order.
+
+EMS saves are off by default. Install `./ems/python`, configure the [EMS service](ems/README.md) with consent, scoped ERS review and uncertain intake, then pass `--ems-url https://127.0.0.1:PORT --ems-ca CA_FILE`. Supply `EMS_ERS_TOKEN` and a distinct random `ERS_EMS_PAIRING_KEY` (32 random bytes each, unpadded base64url) through the host environment. Choose **Review for EMS** and enter only the pairing key for explicit saves. Estimate metadata expires from the preview queue within 60 seconds. EMS retention applies separately.
+
+### Repository guide
+
+| Area | Entry points |
+| --- | --- |
+| Recognition SDKs | [Python](sdks/python), [C++20](sdks/cpp), [Node and TypeScript](sdks/javascript) |
+| Local preview | [Server and model setup](preview), [browser dashboard](preview/web) |
+| Memory service | [Operations and access control](ems/README.md), [EMS contracts](ems/schemas) |
+| Integration | [Examples](examples), [schemas](schemas), [API definition](packages/ers-api/openapi.json) |
+| Development | [Build and test instructions](CONTRIBUTING.md), [tests](tests), [benchmarks](benchmarks) |
+
+For SDK tests without external models, follow [developer setup](CONTRIBUTING.md#developer-setup). The test harness regenerates synthetic icon and tone models locally. These fixtures do not measure human emotion recognition.
 
 ## Architecture
 
@@ -123,6 +153,6 @@ The preview models are experimental. A person’s facial movements and vocal del
 
 ## Project information
 
-OVIC Labs maintains this page for technical review and public discussion. Please keep contributions text-only and omit personal information, recordings and private implementation details.
+Use generated inputs for bug reports. Keep personal information, recordings, credentials and model files out of issues and pull requests. Review the [third-party notices](THIRD_PARTY_NOTICES.md) before installing optional components.
 
 [Contributing](CONTRIBUTING.md) · [Security and private reporting](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [License](LICENSE)

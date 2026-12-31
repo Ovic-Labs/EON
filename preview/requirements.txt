@@ -1,0 +1,4 @@
+opencv-python-headless==4.14.0.94
+webrtcvad-wheels==2.0.14
+psutil==7.2.2
+onnxruntime==1.32.0

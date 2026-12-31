@@ -1,0 +1,27 @@
+{
+  "schema_version": "9",
+  "runtime": {
+    "device": "cpu",
+    "model_directory": "tests/models/registry",
+    "thread_count": 1,
+    "max_input_bytes": 16777216,
+    "timeout_ms": 30000,
+    "memory_limit_mb": 512,
+    "retain_inputs": false,
+    "log_level": "WARNING"
+  },
+  "multimodal": {
+    "enabled": [
+      "vision",
+      "audio",
+      "video"
+    ],
+    "strategy": "full",
+    "frames": 32,
+    "interval_ms": 100,
+    "capacity": 2,
+    "redact": true
+  },
+  "output": "json",
+  "batch_size": 8
+}

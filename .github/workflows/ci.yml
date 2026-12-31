@@ -1,0 +1,61 @@
+name: Combined compatibility
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: python -m pip install -r requirements-dev.txt -r requirements-media.txt
+      - run: python scripts/prepare_test_models.py
+      - run: python -m pip install ./sdks/python
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: cmake -S sdks/cpp -B build/cpp -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build/cpp
+      - run: ctest --test-dir build/cpp --output-on-failure
+      - run: python -m pytest -q tests --junitxml=build/sdk.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sdk-test-results
+          path: build/sdk.xml
+      - run: python scripts/verify.py
+      - run: |
+          echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
+      - run: |
+          python -m build --outdir build/release sdks/python
+          python -m build --outdir build/repeat sdks/python
+          cmp build/release/*.whl build/repeat/*.whl
+      - run: npm pack -w @ovic-labs/eon-ers --pack-destination build/release
+      - run: python scripts/release_check.py build/release
+      - run: |
+          python scripts/inventory.py build/bom.json build/release > build/checksums.txt
+          OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=scripts python benchmarks/phase6.py build/performance.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engineering-evidence
+          path: |
+            build/bom.json
+            build/checksums.txt
+            build/performance.json
+      - run: |
+          python -m venv build/client
+          build/client/bin/python -m pip install --no-index build/release/*.whl
+          build/client/bin/eon-ers version
+          npm install --offline --ignore-scripts --prefix build/node-client ./build/release/*.tgz
+          cd build/node-client
+          node --input-type=module -e "import {ERS} from '@ovic-labs/eon-ers'; const e=await ERS.load(); if(e.state!=='READY') process.exit(1); e.close()"
+      - run: |
+          for file in examples/python/*/main.py; do PYTHONPATH=scripts:benchmarks:examples/python python "$file"; done
+          for file in examples/typescript/*/main.mjs; do node "$file"; done

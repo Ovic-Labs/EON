@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "engine": "EMS",
+  "version": "0.1.0",
+  "environment": "development",
+  "log_level": "WARNING",
+  "ers_enabled": true,
+  "ers_schema": "1",
+  "allow_review": false,
+  "raw_media": false,
+  "persistent_storage": false,
+  "retention_seconds": 0,
+  "duplicate_capacity": 1024,
+  "limit_bytes": 4194304
+}

@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ovic:ers:1.0.0:output:result",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "status": {
+          "const": "not_implemented"
+        },
+        "prediction": {
+          "const": null
+        },
+        "confidence": {
+          "const": null
+        },
+        "uncertainty": {
+          "const": null
+        },
+        "modalities": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "input_quality": {
+          "const": null
+        },
+        "model": {
+          "const": null
+        },
+        "timestamp": {
+          "const": null
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema_version",
+        "status",
+        "prediction",
+        "confidence",
+        "uncertainty",
+        "modalities",
+        "input_quality",
+        "model",
+        "timestamp",
+        "metadata"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "status": {
+          "const": "ok"
+        },
+        "prediction": {
+          "type": "object",
+          "properties": {
+            "category": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "observable",
+                "inferred"
+              ]
+            }
+          },
+          "required": [
+            "category",
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "uncertainty": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "modalities": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "audio"
+            ]
+          }
+        },
+        "input_quality": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "model": {
+          "type": "object",
+          "properties": {
+            "identifier": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "identifier",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "provenance": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "provenance"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema_version",
+        "status",
+        "prediction",
+        "confidence",
+        "uncertainty",
+        "modalities",
+        "input_quality",
+        "model",
+        "timestamp",
+        "metadata"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

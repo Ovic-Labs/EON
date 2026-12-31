@@ -1,0 +1,27 @@
+{
+  "version": "1.0.0",
+  "errors": {
+    "InvalidInputError": "ERS_001",
+    "ConfigurationError": "ERS_002",
+    "InitializationError": "ERS_003",
+    "ResourceError": "ERS_004",
+    "ModelUnavailableError": "ERS_005",
+    "UnsupportedOperationError": "ERS_006",
+    "RuntimeError": "ERS_007",
+    "InternalError": "ERS_008"
+  },
+  "states": [
+    "UNINITIALIZED",
+    "INITIALIZING",
+    "READY",
+    "RUNNING",
+    "STOPPING",
+    "STOPPED",
+    "FAILED"
+  ],
+  "operations": [
+    "initialize",
+    "close",
+    "recognize"
+  ]
+}

@@ -1,0 +1,5 @@
+include("${CMAKE_CURRENT_LIST_DIR}/EonEMSTargets.cmake")
+if(TARGET Eon::Client)
+  find_path(EMS_JSON_INCLUDE nlohmann/json.hpp REQUIRED)
+  set_property(TARGET Eon::Client APPEND PROPERTY INTERFACE_INCLUDE_DIRECTORIES "${EMS_JSON_INCLUDE}")
+endif()

@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ovic:ers:1.0.0:sdk:model",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "model_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "model_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "modality": {
+      "enum": [
+        "vision",
+        "audio"
+      ]
+    },
+    "stage": {
+      "enum": [
+        "EXPERIMENTAL",
+        "TRAINED",
+        "VALIDATED",
+        "RELEASE_CANDIDATE",
+        "PRODUCTION_QUALIFIED",
+        "UNAVAILABLE"
+      ]
+    },
+    "available": {
+      "type": "boolean"
+    },
+    "compatible": {
+      "type": "boolean"
+    },
+    "sha256": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "scope": {
+      "anyOf": [
+        {
+          "enum": [
+            "research",
+            "synthetic"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "side": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 12,
+          "maximum": 32
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "model_id",
+    "model_version",
+    "modality",
+    "stage",
+    "available",
+    "compatible",
+    "sha256",
+    "scope",
+    "side"
+  ],
+  "additionalProperties": false
+}

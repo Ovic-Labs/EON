@@ -1,0 +1,13 @@
+{
+  "device": "cpu",
+  "processing_mode": "sync",
+  "model_id": "",
+  "model_directory": "",
+  "log_level": "WARNING",
+  "thread_count": 1,
+  "memory_limit_mb": 512,
+  "timeout_ms": 30000,
+  "max_input_bytes": 16777216,
+  "retain_inputs": false,
+  "api_enabled": false
+}

@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.22)
+project(ers_consumer LANGUAGES CXX)
+find_package(EonERS 0.6 CONFIG REQUIRED)
+add_executable(ers_demo main.cpp)
+target_link_libraries(ers_demo PRIVATE eon::eon_ers)

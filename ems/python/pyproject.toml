@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eon-ems-python"
+version = "0.1.0"
+requires-python = ">=3.11"
+description = "OVIC EON EMS observation contracts and admission boundary"
+dependencies = ["jsonschema==4.26.0"]
+
+[project.scripts]
+ems = "eon_ems.public.cli:main"
+
+[tool.setuptools.package-data]
+eon_ems = ["contracts.json","py.typed"]
+
+[project.optional-dependencies]
+storage = ["cryptography==50.0.2"]

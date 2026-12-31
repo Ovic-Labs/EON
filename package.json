@@ -1,0 +1,21 @@
+{
+  "name": "ovic-eon-ers",
+  "private": true,
+  "workspaces": [
+    "sdks/javascript"
+  ],
+  "scripts": {
+    "build": "npm run build -w @ovic-labs/eon-ers",
+    "test": "npm test -w @ovic-labs/eon-ers",
+    "lint": "eslint sdks/javascript/src && prettier --check sdks/javascript/src sdks/javascript/tests"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "eslint": "^10.17.0",
+    "prettier": "^3.7.4",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.48.1"
+  }
+}

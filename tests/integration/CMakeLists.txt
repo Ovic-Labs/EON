@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.22)
+project(installed_consumer LANGUAGES CXX)
+find_package(EonERS 0.6 CONFIG REQUIRED)
+add_executable(consumer consumer.cpp)
+target_link_libraries(consumer PRIVATE eon::eon_ers)
+enable_testing()
+add_test(NAME installed_consumer COMMAND consumer "${CMAKE_CURRENT_SOURCE_DIR}/../models/registry/ers-vision-synthetic/0.1.0/weights.eon")

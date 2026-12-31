@@ -1,0 +1,20 @@
+{
+  "name": "@ovic-labs/eon-ems",
+  "version": "0.1.0",
+  "private": true,
+  "files": ["dist"],
+  "engines": {"node": ">=22"},
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p . && node -e \"require('node:fs').copyFileSync('../schemas/ems-1.0.0.json','dist/schema.json')\"",
+    "test": "node --test test.cjs"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

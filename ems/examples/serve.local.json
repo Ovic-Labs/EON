@@ -1,0 +1,21 @@
+{
+  "version": "1",
+  "port": 8785,
+  "development": true,
+  "create": true,
+  "ttl": 3600,
+  "allow_uncertain": false,
+  "rpm": 300,
+  "timeout_s": 10,
+  "principals": [
+    {
+      "token_env": "EMS_TOKEN",
+      "identity": "local-developer",
+      "role": "OPERATOR",
+      "session": "lab",
+      "interaction": "example",
+      "consent": false,
+      "expires": 0
+    }
+  ]
+}

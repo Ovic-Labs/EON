@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77,<86"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eon-ers-python"
+version = "0.6.1"
+requires-python = ">=3.11"
+description = "OVIC EON ERS local CPU inference and multimodal developer toolkit"
+readme = "README.md"
+license = "LicenseRef-OVIC-Proprietary"
+license-files = ["LICENSE"]
+authors = [{name="OVIC Labs"}]
+dependencies = []
+
+[project.scripts]
+eon-ers = "eon_ers.cli:main"
+
+[tool.setuptools.package-data]
+eon_ers = ["py.typed","media/contracts.json","engine/taxonomy.json","sdk_contracts.json"]
+
+[tool.setuptools.packages.find]
+where = ["sdks/python/src"]
+include = ["eon_ers*"]
+
+[project.optional-dependencies]
+signals = ["eon-ers-python[media]==0.6.1","opencv-python-headless==4.14.0.94","webrtcvad-wheels==2.0.14"]
+media = ["jsonschema==4.26.0","numpy==2.4.6","scipy==1.17.1","soundfile==0.14.0","av==18.1.1; python_version < '3.12'","av==19.1.0; python_version >= '3.12'"]
+dev = ["eon-ers-python[media]==0.6.1","pytest==9.2.0","ruff==0.17.6","mypy==2.4.1","build==1.6.1","PyYAML==6.0.4","psutil==7.2.2"]

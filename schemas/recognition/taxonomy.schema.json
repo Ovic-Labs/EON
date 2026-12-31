@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ovic:ers:1.0.0:recognition:taxonomy",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[A-Za-z0-9_-]+$"
+      },
+      "display_name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "definition": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "modality": {
+        "enum": [
+          "vision",
+          "audio"
+        ]
+      },
+      "guidance": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "version": {
+        "const": "1.0.0"
+      },
+      "model_versions": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "role": {
+        "enum": [
+          "class",
+          "abstention",
+          "fixture"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "display_name",
+      "definition",
+      "modality",
+      "guidance",
+      "version",
+      "model_versions",
+      "role"
+    ],
+    "additionalProperties": false
+  }
+}

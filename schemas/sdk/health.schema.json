@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ovic:ers:1.0.0:sdk:health",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "sdk_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "state": {
+      "enum": [
+        "UNINITIALIZED",
+        "READY",
+        "STOPPED"
+      ]
+    },
+    "backend": {
+      "const": "cpu"
+    },
+    "prepared": {
+      "type": "boolean"
+    },
+    "media": {
+      "type": "boolean"
+    },
+    "streaming": {
+      "type": "boolean"
+    },
+    "loaded": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "vision",
+          "audio"
+        ]
+      },
+      "maxItems": 2,
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "production_qualified": {
+      "const": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "sdk_version",
+    "state",
+    "backend",
+    "prepared",
+    "media",
+    "streaming",
+    "loaded",
+    "production_qualified"
+  ],
+  "additionalProperties": false
+}

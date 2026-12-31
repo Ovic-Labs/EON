@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ovic:ers:1.0.0:configuration:config",
+  "type": "object",
+  "properties": {
+    "device": {
+      "type": "string",
+      "enum": [
+        "cpu"
+      ],
+      "default": "cpu"
+    },
+    "processing_mode": {
+      "type": "string",
+      "enum": [
+        "sync"
+      ],
+      "default": "sync"
+    },
+    "model_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{0,64}$",
+      "default": ""
+    },
+    "model_directory": {
+      "type": "string",
+      "pattern": "^([A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*)?$",
+      "maxLength": 240,
+      "default": ""
+    },
+    "log_level": {
+      "type": "string",
+      "enum": [
+        "DEBUG",
+        "INFO",
+        "WARNING",
+        "ERROR",
+        "CRITICAL"
+      ],
+      "default": "WARNING"
+    },
+    "thread_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 256,
+      "default": 1
+    },
+    "memory_limit_mb": {
+      "type": "integer",
+      "minimum": 64,
+      "maximum": 65536,
+      "default": 512
+    },
+    "timeout_ms": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 600000,
+      "default": 30000
+    },
+    "max_input_bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 67108864,
+      "default": 16777216
+    },
+    "retain_inputs": {
+      "type": "boolean",
+      "const": false,
+      "default": false
+    },
+    "api_enabled": {
+      "type": "boolean",
+      "const": false,
+      "default": false
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

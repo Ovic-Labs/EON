@@ -1,0 +1,118 @@
+# Inactive blueprint. Requires a NEW rights-cleared public build, reviewed workflow,
+# protected environments, and OIDC trust at both registries. Never use internal kits.
+name: Authorized public promotion
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        type: string
+        required: true
+      approved_sha:
+        type: string
+        required: true
+permissions: {}
+concurrency: ers-public-promotion
+jobs:
+  authorize:
+    if: github.ref_protected && github.ref_type == 'branch' && github.sha == inputs.approved_sha
+    runs-on: ubuntu-latest
+    environment: ers-distribution-approval
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Require a separately prepared public payload and owner-approved digest
+        env:
+          VERSION: ${{ inputs.version }}
+          PIN: ${{ vars.APPROVED_PUBLIC_MANIFEST_SHA256 }}
+        run: |
+          set -eu
+          python scripts/version_gate.py "v$VERSION"
+          test ! "$(git tag --list "v$VERSION")"
+          cd public-approved
+          python - <<'PY'
+          import json, os, hashlib, pathlib
+          def digest(p):
+              return hashlib.sha256(p.read_bytes()).hexdigest()
+          manifest = pathlib.Path("manifest.json")
+          if digest(manifest) != os.environ["PIN"]:
+              raise SystemExit("Missing owner approval")
+          data = json.loads(manifest.read_bytes())
+          v = os.environ["VERSION"]
+          names = {f"eon_ers_python-{v}-py3-none-any.whl", f"eon_ers_python-{v}.tar.gz", f"ovic-labs-eon-ers-{v}.tgz", f"EonERS-{v}-source.zip", f"EonERS-{v}-windows-x64.zip", "RELEASE_NOTES.md", "SBOM.json", "SHA256SUMS.txt"}
+          if data["channel"] != "public" or data["version"] != v or data["rights_cleared"] is not True or set(data["files"]) != names:
+              raise SystemExit("Public release blocked")
+          for p in pathlib.Path(".").iterdir():
+              if p.is_symlink() or not p.is_file() or p.name not in names | {"manifest.json"}:
+                  raise SystemExit("Unexpected asset")
+          for name in names:
+              if digest(pathlib.Path(name)) != data["files"][name]:
+                  raise SystemExit("Digest mismatch")
+          PY
+          sha256sum -c SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: approved-public-assets
+          path: public-approved/
+          if-no-files-found: error
+  github:
+    needs: authorize
+    environment: ers-github
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: approved-public-assets
+          path: assets
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -eu
+          gh api --method POST "repos/$GH_REPO/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$GITHUB_SHA"
+          gh release create "v$VERSION" --verify-tag --title "OVIC EON ERS $VERSION" --notes-file assets/RELEASE_NOTES.md assets/*
+          gh release download "v$VERSION" --dir downloaded
+          diff -r assets downloaded
+  pypi:
+    needs: github
+    environment: ers-pypi
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: approved-public-assets
+      - run: mkdir dist && cp *.whl *.tar.gz dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+      - env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          python -m pip download --only-binary=:all: --no-deps "eon-ers-python==$VERSION" -d downloaded
+          cmp dist/*.whl downloaded/*.whl
+  npm:
+    needs: github
+    environment: ers-npm
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: approved-public-assets
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          npm publish --ignore-scripts --provenance --access public ./*.tgz
+          mkdir downloaded
+          npm pack --ignore-scripts --pack-destination downloaded "@ovic-labs/eon-ers@$VERSION"
+          cmp ./*.tgz downloaded/*.tgz

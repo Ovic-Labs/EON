@@ -1,0 +1,278 @@
+[
+  {
+    "id": "expression_happiness",
+    "display_name": "happiness expression",
+    "definition": "Upturned mouth corners and raised cheeks",
+    "modality": "vision",
+    "guidance": "Record only visible facial cues matching this definition. Preserve disagreement and missing evidence.",
+    "version": "1.0.0",
+    "model_versions": [
+      "0.1.0"
+    ],
+    "role": "class"
+  },
+  {
+    "id": "expression_sadness",
+    "display_name": "sadness expression",
+    "definition": "Downturned mouth corners with raised inner brows",
+    "modality": "vision",
+    "guidance": "Record only visible facial cues matching this definition. Preserve disagreement and missing evidence.",
+    "version": "1.0.0",
+    "model_versions": [
+      "0.1.0"
+    ],
+    "role": "class"
+  },
+  {
+    "id": "expression_anger",
+    "display_name": "anger expression",
+    "definition": "Lowered drawn brows and pressed lips",
+    "modality": "vision",
+    "guidance": "Record only visible facial cues matching this definition. Preserve disagreement and missing evidence.",
+    "version": "1.0.0",
+    "model_versions": [
+      "0.1.0"
+    ],
+    "role": "class"
+  },
+  {
+    "id": "expression_fear",
+    "display_name": "fear expression",
+    "definition": "Widened eyes and stretched lips",
+    "modality": "vision",
+    "guidance": "Record only visible facial cues matching this definition. Preserve disagreement and missing evidence.",
+    "version": "1.0.0",
+    "model_versions": [
+      "0.1.0"
+    ],
+    "role": "class"
+  },
+  {
+    "id": "expression_surprise",
+    "display_name": "surprise expression",
+    "definition": "Raised brows and rounded open mouth",
+    "modality": "vision",
+    "guidance": "Record only visible facial cues matching this definition. Preserve disagreement and missing evidence.",
+    "version": "1.0.0",
+    "model_versions": [
+      "0.1.0"
+    ],
+    "role": "class"
+  },
+  {
+    "id": "expression_disgust",
+    "display_name": "disgust expression",
+    "definition": "Wrinkled nose or raised upper lip",
+    "modality": "vision",
+    "guidance": "Record only visible facial cues matching this definition. Preserve disagreement and missing evidence.",
+    "version": "1.0.0",
+    "model_versions": [
+      "0.1.0"
+    ],
+    "role": "class"
+  },
+  {
+    "id": "expression_neutral",
+    "display_name": "neutral expression",
+    "definition": "No marked change relative to the documented baseline",
+    "modality": "vision",
+    "guidance": "Record only visible facial cues matching this definition. Preserve disagreement and missing evidence.",
+    "version": "1.0.0",
+    "model_versions": [
+      "0.1.0"
+    ],
+    "role": "class"
+  },
+  {
+    "id": "expression_unknown",
+    "display_name": "unknown expression",
+    "definition": "Outside supported classes",
+    "modality": "vision",
+    "guidance": "Record only visible facial cues matching this definition. Preserve disagreement and missing evidence.",
+    "version": "1.0.0",
+    "model_versions": [
+      "0.1.0"
+    ],
+    "role": "abstention"
+  },
+  {
+    "id": "expression_ambiguous",
+    "display_name": "ambiguous expression",
+    "definition": "Multiple interpretations supported",
+    "modality": "vision",
+    "guidance": "Record only visible facial cues matching this definition. Preserve disagreement and missing evidence.",
+    "version": "1.0.0",
+    "model_versions": [
+      "0.1.0"
+    ],
+    "role": "abstention"
+  },
+  {
+    "id": "expression_insufficient_evidence",
+    "display_name": "insufficient evidence expression",
+    "definition": "Signal too short, absent or degraded",
+    "modality": "vision",
+    "guidance": "Record only visible facial cues matching this definition. Preserve disagreement and missing evidence.",
+    "version": "1.0.0",
+    "model_versions": [
+      "0.1.0"
+    ],
+    "role": "abstention"
+  },
+  {
+    "id": "delivery_steady",
+    "display_name": "steady vocal delivery",
+    "definition": "Little pitch or amplitude movement across voiced portions",
+    "modality": "audio",
+    "guidance": "Record only audible delivery matching this definition. Preserve disagreement and missing evidence.",
+    "version": "1.0.0",
+    "model_versions": [
+      "0.1.0"
+    ],
+    "role": "class"
+  },
+  {
+    "id": "delivery_rising",
+    "display_name": "rising vocal delivery",
+    "definition": "Audibly rising delivery across voiced portions",
+    "modality": "audio",
+    "guidance": "Record only audible delivery matching this definition. Preserve disagreement and missing evidence.",
+    "version": "1.0.0",
+    "model_versions": [
+      "0.1.0"
+    ],
+    "role": "class"
+  },
+  {
+    "id": "delivery_falling",
+    "display_name": "falling vocal delivery",
+    "definition": "Audibly falling delivery across voiced portions",
+    "modality": "audio",
+    "guidance": "Record only audible delivery matching this definition. Preserve disagreement and missing evidence.",
+    "version": "1.0.0",
+    "model_versions": [
+      "0.1.0"
+    ],
+    "role": "class"
+  },
+  {
+    "id": "delivery_variable",
+    "display_name": "variable vocal delivery",
+    "definition": "Multiple clear pitch direction changes within a voiced segment",
+    "modality": "audio",
+    "guidance": "Record only audible delivery matching this definition. Preserve disagreement and missing evidence.",
+    "version": "1.0.0",
+    "model_versions": [
+      "0.1.0"
+    ],
+    "role": "class"
+  },
+  {
+    "id": "delivery_unknown",
+    "display_name": "unknown vocal delivery",
+    "definition": "Outside supported classes",
+    "modality": "audio",
+    "guidance": "Record only audible delivery matching this definition. Preserve disagreement and missing evidence.",
+    "version": "1.0.0",
+    "model_versions": [
+      "0.1.0"
+    ],
+    "role": "abstention"
+  },
+  {
+    "id": "delivery_ambiguous",
+    "display_name": "ambiguous vocal delivery",
+    "definition": "Multiple interpretations supported",
+    "modality": "audio",
+    "guidance": "Record only audible delivery matching this definition. Preserve disagreement and missing evidence.",
+    "version": "1.0.0",
+    "model_versions": [
+      "0.1.0"
+    ],
+    "role": "abstention"
+  },
+  {
+    "id": "delivery_insufficient_evidence",
+    "display_name": "insufficient evidence vocal delivery",
+    "definition": "Signal too short, absent or degraded",
+    "modality": "audio",
+    "guidance": "Record only audible delivery matching this definition. Preserve disagreement and missing evidence.",
+    "version": "1.0.0",
+    "model_versions": [
+      "0.1.0"
+    ],
+    "role": "abstention"
+  },
+  {
+    "id": "icon_up",
+    "display_name": "icon up",
+    "definition": "Generated icon up fixture only",
+    "modality": "vision",
+    "guidance": "Generator class only. Never annotate a human sample with this ID.",
+    "version": "1.0.0",
+    "model_versions": [
+      "0.1.0"
+    ],
+    "role": "fixture"
+  },
+  {
+    "id": "icon_flat",
+    "display_name": "icon flat",
+    "definition": "Generated icon flat fixture only",
+    "modality": "vision",
+    "guidance": "Generator class only. Never annotate a human sample with this ID.",
+    "version": "1.0.0",
+    "model_versions": [
+      "0.1.0"
+    ],
+    "role": "fixture"
+  },
+  {
+    "id": "icon_down",
+    "display_name": "icon down",
+    "definition": "Generated icon down fixture only",
+    "modality": "vision",
+    "guidance": "Generator class only. Never annotate a human sample with this ID.",
+    "version": "1.0.0",
+    "model_versions": [
+      "0.1.0"
+    ],
+    "role": "fixture"
+  },
+  {
+    "id": "tone_down",
+    "display_name": "tone down",
+    "definition": "Generated tone down fixture only",
+    "modality": "audio",
+    "guidance": "Generator class only. Never annotate a human sample with this ID.",
+    "version": "1.0.0",
+    "model_versions": [
+      "0.1.0"
+    ],
+    "role": "fixture"
+  },
+  {
+    "id": "tone_level",
+    "display_name": "tone level",
+    "definition": "Generated tone level fixture only",
+    "modality": "audio",
+    "guidance": "Generator class only. Never annotate a human sample with this ID.",
+    "version": "1.0.0",
+    "model_versions": [
+      "0.1.0"
+    ],
+    "role": "fixture"
+  },
+  {
+    "id": "tone_up",
+    "display_name": "tone up",
+    "definition": "Generated tone up fixture only",
+    "modality": "audio",
+    "guidance": "Generator class only. Never annotate a human sample with this ID.",
+    "version": "1.0.0",
+    "model_versions": [
+      "0.1.0"
+    ],
+    "role": "fixture"
+  }
+]

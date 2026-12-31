@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>OVIC EON — ERS Live Preview</title>
+        <link rel="stylesheet" href="/style.css" />
+        <script type="module" src="/app.js"></script>
+    </head>
+    <body>
+        <aside id="rail">
+            <div class="brand">
+                <svg
+                    viewBox="0 0 36 36"
+                    width="34"
+                    height="34"
+                    aria-hidden="true"
+                >
+                    <g fill="none" stroke="currentColor" stroke-width="4.8">
+                        <ellipse
+                            cx="18"
+                            cy="18"
+                            rx="10"
+                            ry="16"
+                            transform="rotate(42 18 18)"
+                        />
+                        <ellipse
+                            cx="18"
+                            cy="18"
+                            rx="10"
+                            ry="16"
+                            transform="rotate(-42 18 18)"
+                        />
+                    </g></svg
+                >OVIC <span>EON</span>
+            </div>
+            <nav id="nav"></nav>
+            <div class="bottom" id="bottom"></div>
+        </aside>
+        <div id="shade"></div>
+        <header>
+            <button
+                class="icon"
+                id="menu"
+                aria-label="Toggle navigation"
+                data-i="panel"
+            ></button
+            ><span class="divider"></span><strong>ERS Live Preview</strong>
+            <div class="row right">
+                <button
+                    id="connection"
+                    class="status"
+                    title="Runtime diagnostics"
+                >
+                    Connecting</button
+                ><button class="status" id="models" title="Model information">
+                    Checking models</button
+                ><span class="divider"></span
+                ><button
+                    class="icon"
+                    id="theme"
+                    data-i="moon"
+                    aria-label="Toggle theme"
+                ></button>
+            </div>
+        </header>
+        <main>
+            <div class="heading">
+                <div>
+                    <h1 id="title"></h1>
+                    <p id="subtitle"></p>
+                </div>
+                <button id="sample" class="btn" data-i="flask">
+                    Try sample
+                </button>
+            </div>
+            <div id="error" role="alert" hidden></div>
+            <div id="workspace"></div>
+            <footer>
+                <div class="row">
+                    <span data-i="shield"></span><b>Local processing</b
+                    ><span>·</span
+                    ><span id="scope">Checking model inventory</span>
+                </div>
+                ERS estimates observable facial-expression-related and acoustic
+                patterns. Its outputs do not establish a person's objectively
+                true internal emotional state and should not be treated as
+                clinical or psychological diagnoses.
+            </footer>
+        </main>
+        <dialog id="modal">
+            <div class="bar">
+                <h2 id="dialogTitle"></h2>
+                <button
+                    class="icon"
+                    id="close"
+                    aria-label="Close"
+                    data-i="x"
+                ></button>
+            </div>
+            <div id="content"></div>
+        </dialog>
+    </body>
+</html>

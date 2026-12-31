@@ -1,4 +1,20 @@
-# This public repository contains project information only.
+# Local environments, generated outputs and sensitive inputs
+*.py[cod]
+*.egg-info/
+.*_cache/
+build/
+dist/
+coverage/
+artifacts/
+*.jpg
+*.jpeg
+*.bmp
+*.webp
+*.png
+*.mkv
+*.avi
+*.pcm
+datasets/private/
 *.[pP][dD][fF]
 /output/
 /tmp/

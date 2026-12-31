@@ -1,0 +1,34 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ERS reserved transport",
+    "version": "1.0.0",
+    "description": "No operations deployed. Future authenticated POST /v1/recognize accepts upload descriptors, never server filesystem paths."
+  },
+  "paths": {},
+  "components": {
+    "schemas": {
+      "error": {
+        "$ref": "../../schemas/errors/error.schema.json"
+      },
+      "state": {
+        "$ref": "../../schemas/runtime/state.schema.json"
+      },
+      "image": {
+        "$ref": "../../schemas/input/image.schema.json"
+      },
+      "audio": {
+        "$ref": "../../schemas/input/audio.schema.json"
+      },
+      "video": {
+        "$ref": "../../schemas/input/video.schema.json"
+      },
+      "multimodal": {
+        "$ref": "../../schemas/input/multimodal.schema.json"
+      },
+      "result": {
+        "$ref": "../../schemas/output/result.schema.json"
+      }
+    }
+  }
+}

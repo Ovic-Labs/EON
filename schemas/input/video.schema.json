@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ovic:ers:1.0.0:input:video",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "timestamp_us": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 67108864
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8192
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8192
+        },
+        "fps": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 240
+        },
+        "clock_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "offset_us": {
+          "type": "integer",
+          "minimum": -60000000,
+          "maximum": 60000000
+        },
+        "kind": {
+          "const": "file"
+        },
+        "path": {
+          "type": "string",
+          "maxLength": 240,
+          "pattern": "^[a-zA-Z0-9_-]+(/[a-zA-Z0-9_-]+)*[.][A-Za-z0-9]+$"
+        }
+      },
+      "required": [
+        "schema_version",
+        "source_id",
+        "timestamp_us",
+        "byte_length",
+        "width",
+        "height",
+        "fps",
+        "clock_id",
+        "offset_us",
+        "kind",
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "timestamp_us": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 67108864
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8192
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8192
+        },
+        "fps": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 240
+        },
+        "clock_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "offset_us": {
+          "type": "integer",
+          "minimum": -60000000,
+          "maximum": 60000000
+        },
+        "kind": {
+          "const": "frames"
+        },
+        "buffer_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "frame_timestamps_us": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 36000,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "source_id",
+        "timestamp_us",
+        "byte_length",
+        "width",
+        "height",
+        "fps",
+        "clock_id",
+        "offset_us",
+        "kind",
+        "buffer_id",
+        "frame_timestamps_us"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

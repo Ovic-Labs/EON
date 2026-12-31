@@ -1,0 +1,45 @@
+name: Internal ERS release rehearsal
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Proposed vMAJOR.MINOR.PATCH (validation only)
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency: ers-internal-release
+jobs:
+  assemble:
+    if: github.ref_protected && github.ref_type == 'branch'
+    environment: ers-internal-review
+    runs-on: [self-hosted, Windows, X64, ers-release]
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Validate protected source
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          python scripts/version_gate.py "$env:TAG"
+          if (git status --porcelain) { throw 'Dirty source' }
+          if (git tag --list "$env:TAG") { throw 'Tag already exists' }
+          gitleaks dir . --redact
+      - name: Build and verify offline consumers
+        run: ./scripts/rehearse.ps1
+      - name: Retain private evidence only
+        uses: actions/upload-artifact@v4
+        with:
+          name: ers-verification
+          if-no-files-found: error
+          path: |
+            release/release-manifest.json
+            release/checksums
+            release/verification
+            release/sbom

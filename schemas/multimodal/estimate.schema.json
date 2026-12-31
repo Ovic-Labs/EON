@@ -1,0 +1,941 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ovic:ers:1.0:multimodal:estimate",
+  "$defs": {
+    "record": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "modality": {
+          "enum": [
+            "vision",
+            "audio",
+            "video"
+          ]
+        },
+        "status": {
+          "enum": [
+            "success",
+            "abstained"
+          ]
+        },
+        "prediction": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "label_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[A-Za-z0-9_-]+$"
+                }
+              },
+              "required": [
+                "label_id"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "uncertainty": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "unknown",
+                "ambiguous",
+                "insufficient_evidence",
+                "accepted"
+              ]
+            },
+            "entropy": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "calibration": {
+              "enum": [
+                "experimental_temperature"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "entropy",
+            "calibration"
+          ],
+          "additionalProperties": false
+        },
+        "model": {
+          "type": "object",
+          "properties": {
+            "model_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "model_version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "stage": {
+              "enum": [
+                "TRAINED"
+              ]
+            }
+          },
+          "required": [
+            "model_id",
+            "model_version",
+            "stage"
+          ],
+          "additionalProperties": false
+        },
+        "input_quality": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "timestamp_us": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "end_us": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "frame_index": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "sha256": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "labels": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[A-Za-z0-9_-]+$"
+              }
+            },
+            "probabilities": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "scope": {
+              "enum": [
+                "synthetic",
+                "research"
+              ]
+            },
+            "taxonomy_version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "sha256",
+            "labels",
+            "probabilities",
+            "scope",
+            "taxonomy_version"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema_version",
+        "modality",
+        "status",
+        "prediction",
+        "confidence",
+        "uncertainty",
+        "model",
+        "input_quality",
+        "timestamp_us",
+        "end_us",
+        "frame_index",
+        "metadata"
+      ],
+      "additionalProperties": false
+    },
+    "channel": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "UNAVAILABLE",
+            "INVALID",
+            "MODEL_UNVALIDATED",
+            "DEGRADED",
+            "INSUFFICIENT_EVIDENCE"
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "UNAVAILABLE",
+                "DISABLED",
+                "INVALID",
+                "MODEL_UNAVAILABLE",
+                "MISALIGNED",
+                "UNSTABLE",
+                "QUALITY_OR_ENTROPY",
+                "ABSTAINED"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quality": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.000000001
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reliability": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.000000001
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "entropy": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.000000001
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scores": {
+          "oneOf": [
+            {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1.000000001
+              }
+            },
+            {
+              "type": "array",
+              "maxItems": 0
+            }
+          ]
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.000000001
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          },
+          "maxItems": 1024
+        },
+        "used_us": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "maxItems": 1024
+        },
+        "temporal": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "first_us": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "last_us": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "frames": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "missing": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "continuity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1.000000001
+                },
+                "variable_rate": {
+                  "type": "boolean"
+                },
+                "stability": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1.000000001
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "abrupt_changes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "scores": {
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1.000000001
+                      }
+                    },
+                    {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  ]
+                },
+                "trend": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "maxItems": 3
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "first_us",
+                "last_us",
+                "frames",
+                "missing",
+                "continuity",
+                "variable_rate"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "start_us": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "end_us": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "source_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,128}$"
+        }
+      },
+      "required": [
+        "status",
+        "reason",
+        "quality",
+        "reliability",
+        "entropy",
+        "scores",
+        "weight",
+        "evidence",
+        "used_us",
+        "temporal"
+      ]
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "status": {
+      "enum": [
+        "FAILED",
+        "CANCELLED",
+        "PARTIALLY_COMPLETED",
+        "COMPLETED"
+      ]
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "estimated_signals": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "enum": [
+            "fixture_up",
+            "fixture_down",
+            "fixture_level",
+            "INSUFFICIENT_EVIDENCE",
+            "AMBIGUOUS_MULTIMODAL_EVIDENCE"
+          ]
+        },
+        "scores": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {},
+              "required": []
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "fixture_up": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1.000000001
+                },
+                "fixture_level": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1.000000001
+                },
+                "fixture_down": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1.000000001
+                }
+              },
+              "required": [
+                "fixture_up",
+                "fixture_level",
+                "fixture_down"
+              ]
+            }
+          ]
+        },
+        "probabilities_validated": {
+          "const": false
+        }
+      },
+      "required": [
+        "category",
+        "scores",
+        "probabilities_validated"
+      ]
+    },
+    "modalities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "vision": {
+          "$ref": "#/$defs/channel"
+        },
+        "audio": {
+          "$ref": "#/$defs/channel"
+        },
+        "video": {
+          "$ref": "#/$defs/channel"
+        }
+      },
+      "required": [
+        "vision",
+        "audio",
+        "video"
+      ]
+    },
+    "fusion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "strategy": {
+          "enum": [
+            "full",
+            "late",
+            "reliability",
+            "uncertainty",
+            "temporal",
+            "missing"
+          ]
+        },
+        "used": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "vision",
+              "audio",
+              "video"
+            ]
+          },
+          "maxItems": 3
+        },
+        "scores": {
+          "oneOf": [
+            {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1.000000001
+              }
+            },
+            {
+              "type": "array",
+              "maxItems": 0
+            }
+          ]
+        }
+      },
+      "required": [
+        "strategy",
+        "used",
+        "scores"
+      ]
+    },
+    "conflict": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "SIGNIFICANT_DISAGREEMENT",
+            "MINOR_DISAGREEMENT",
+            "UNASSESSABLE",
+            "INSUFFICIENT_INFORMATION",
+            "NO_CONFLICT_DETECTED"
+          ]
+        },
+        "distance": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.000000001
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pairs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "pair": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "vision",
+                    "audio",
+                    "video"
+                  ]
+                },
+                "maxItems": 2
+              },
+              "distance": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1.000000001
+              },
+              "different": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "pair",
+              "distance",
+              "different"
+            ]
+          },
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "status",
+        "distance",
+        "pairs"
+      ]
+    },
+    "uncertainty": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "calibration": {
+          "const": "UNVALIDATED"
+        },
+        "increased": {
+          "type": "boolean"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "MODEL_UNVALIDATED",
+              "MISSING",
+              "SYNCHRONIZATION",
+              "INPUT_QUALITY_OR_ABSTENTION",
+              "TEMPORAL",
+              "POSSIBLE_SHIFT_OR_LOW_SCORE",
+              "DISAGREEMENT"
+            ]
+          },
+          "maxItems": 7
+        }
+      },
+      "required": [
+        "calibration",
+        "increased",
+        "sources"
+      ]
+    },
+    "explanation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "available": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "vision",
+              "audio",
+              "video"
+            ]
+          },
+          "maxItems": 3
+        },
+        "excluded": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "vision": {
+              "enum": [
+                "UNAVAILABLE",
+                "DISABLED",
+                "INVALID",
+                "MODEL_UNAVAILABLE",
+                "MISALIGNED",
+                "UNSTABLE",
+                "QUALITY_OR_ENTROPY",
+                "ABSTAINED"
+              ]
+            },
+            "audio": {
+              "enum": [
+                "UNAVAILABLE",
+                "DISABLED",
+                "INVALID",
+                "MODEL_UNAVAILABLE",
+                "MISALIGNED",
+                "UNSTABLE",
+                "QUALITY_OR_ENTROPY",
+                "ABSTAINED"
+              ]
+            },
+            "video": {
+              "enum": [
+                "UNAVAILABLE",
+                "DISABLED",
+                "INVALID",
+                "MODEL_UNAVAILABLE",
+                "MISALIGNED",
+                "UNSTABLE",
+                "QUALITY_OR_ENTROPY",
+                "ABSTAINED"
+              ]
+            }
+          },
+          "required": []
+        },
+        "contributions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "vision": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.000000001
+            },
+            "audio": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.000000001
+            },
+            "video": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.000000001
+            }
+          },
+          "required": [
+            "vision",
+            "audio",
+            "video"
+          ]
+        },
+        "evidence_references": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "vision": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "maxItems": 1024
+            },
+            "audio": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "maxItems": 1024
+            },
+            "video": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "maxItems": 1024
+            }
+          },
+          "required": []
+        }
+      },
+      "required": [
+        "available",
+        "excluded",
+        "contributions",
+        "evidence_references"
+      ]
+    },
+    "processing": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "states": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "RECEIVED",
+              "VALIDATING",
+              "PREPROCESSING",
+              "ANALYZING",
+              "FUSING",
+              "FAILED",
+              "CANCELLED",
+              "PARTIALLY_COMPLETED",
+              "COMPLETED"
+            ]
+          },
+          "maxItems": 6
+        },
+        "errors": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "vision": {
+              "type": "string",
+              "pattern": "^ERS_00[1-8]$"
+            },
+            "audio": {
+              "type": "string",
+              "pattern": "^ERS_00[1-8]$"
+            },
+            "video": {
+              "type": "string",
+              "pattern": "^ERS_00[1-8]$"
+            }
+          },
+          "required": []
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^ERS_00[1-8]$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "partial_video": {
+          "type": "boolean"
+        },
+        "latency_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "fusion_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "modality_ms": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "vision": {
+              "type": "number",
+              "minimum": 0
+            },
+            "audio": {
+              "type": "number",
+              "minimum": 0
+            },
+            "video": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": []
+        },
+        "config": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "queue_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "event_ms": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "states",
+        "errors",
+        "error",
+        "partial_video",
+        "latency_ms",
+        "fusion_ms",
+        "modality_ms",
+        "config"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "status",
+    "timestamp",
+    "estimated_signals",
+    "modalities",
+    "fusion",
+    "conflict",
+    "uncertainty",
+    "explanation",
+    "processing"
+  ]
+}

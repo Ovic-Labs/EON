@@ -1,0 +1,342 @@
+{
+  "server_timing": "serialize;dur=0.2893, handler;dur=144.4208",
+  "body": {
+    "schema_version": "1",
+    "id": "08744f51eae24d2fb718488b3edee2b1",
+    "estimate": {
+      "timestamp": "2026-12-28T03:51:26.541339+00:00",
+      "status": "MODEL_UNAVAILABLE",
+      "modalities": {
+        "vision": {
+          "status": "MODEL_UNAVAILABLE",
+          "reason": "MODEL_UNAVAILABLE",
+          "evidence": [],
+          "temporal": null,
+          "reliability": null,
+          "weight": null
+        },
+        "audio": {
+          "status": "MODEL_UNAVAILABLE",
+          "reason": "MODEL_UNAVAILABLE",
+          "evidence": [],
+          "temporal": null,
+          "reliability": null,
+          "weight": null
+        },
+        "video": {
+          "status": "MODEL_UNAVAILABLE",
+          "reason": "MODEL_UNAVAILABLE",
+          "evidence": [],
+          "temporal": null,
+          "reliability": null,
+          "weight": null
+        }
+      },
+      "estimated_signals": {
+        "category": null,
+        "scores": {},
+        "probabilities_validated": false
+      },
+      "fusion": {
+        "strategy": null,
+        "used": [],
+        "scores": []
+      },
+      "uncertainty": {
+        "sources": [
+          "MODEL_UNAVAILABLE"
+        ],
+        "calibration": "UNAVAILABLE"
+      },
+      "conflict": {
+        "status": "INSUFFICIENT_INFORMATION"
+      },
+      "explanation": {
+        "available": [
+          "vision",
+          "audio",
+          "video"
+        ],
+        "excluded": {
+          "vision": "MODEL_UNAVAILABLE",
+          "audio": "MODEL_UNAVAILABLE",
+          "video": "MODEL_UNAVAILABLE"
+        },
+        "contributions": {}
+      },
+      "processing": {
+        "fusion_ms": null
+      }
+    },
+    "requested": [
+      "vision",
+      "audio",
+      "video"
+    ],
+    "errors": {},
+    "timing": {
+      "vision": {
+        "decode_ms": 1.2183000217191875,
+        "preprocess_ms": 1.079099951311946,
+        "face_detection_ms": 124.847,
+        "total_ms": 127.199,
+        "model_inference_ms": null
+      },
+      "audio": {
+        "decode_and_preprocess_ms": 1.9678999669849873,
+        "feature_ms": 0.9275000193156302,
+        "total_ms": 2.906,
+        "model_inference_ms": null
+      },
+      "video": {
+        "face_detection_ms": 1.1838999344035983,
+        "total_ms": 12.683,
+        "model_inference_ms": null
+      }
+    },
+    "media": {
+      "vision": {
+        "original_media": {
+          "width": 120,
+          "height": 80,
+          "mode": "rgb24",
+          "format": "PNG",
+          "orientation": 1,
+          "has_alpha": false
+        },
+        "processed_media": {
+          "width": 120,
+          "height": 80,
+          "mode": "RGB8"
+        },
+        "quality_metrics": {
+          "brightness": 0.29899999499320984,
+          "contrast": 0.0,
+          "blur_score": 0.0,
+          "exposure_ratio": 0.0,
+          "resolution_valid": true,
+          "corrupted": false,
+          "face_visible": null,
+          "occlusion": null,
+          "transparency": null,
+          "decodable": true,
+          "compression_artifacts": null
+        },
+        "preprocessing_operations": [
+          "decode:rgb24->RGB",
+          "convert:RGB->RGB"
+        ],
+        "processed_sha256": "8c8e5dafc6385c04a3d0c342f46ddae932047ad98f332a32975e0d3cd4faa1a2",
+        "face_detection": {
+          "status": "NO_FACE_DETECTED",
+          "boxes": [],
+          "detector_sha256": "0f7d4527844eb514d4a4948e822da90fbb16a34a0bbbbc6adc6498747a5aafb0",
+          "search_size": [
+            120,
+            80
+          ]
+        },
+        "timestamp_us": 0
+      },
+      "audio": {
+        "original_media": {
+          "sample_count": 1600,
+          "sample_rate": 16000,
+          "channels": 2,
+          "duration_us": 100000,
+          "sample_format": "PCM_16",
+          "format": "WAV"
+        },
+        "processed_media": {
+          "sample_rate": 16000,
+          "channels": 1,
+          "sample_count": 1600,
+          "format": "f32le"
+        },
+        "quality_metrics": {
+          "peak": 0.5,
+          "rms": 0.3535525482809174,
+          "clipping_ratio": 0.0,
+          "silence_ratio": 0.005,
+          "snr_db": 0.11983669110203465,
+          "corrupted": false,
+          "rate_valid": true,
+          "channels_valid": true
+        },
+        "preprocessing_operations": [
+          "decode:PCM_16->float32",
+          "mean:mono"
+        ],
+        "processed_sha256": "6e0210f463dd4bf7eb92d8010cda6061315e4380ac157b3f43de71c9f3ab2b3b",
+        "acoustics": {
+          "vad": "WebRTC mode 2",
+          "window_ms": 20,
+          "windows": [
+            {
+              "start_us": 0,
+              "rms": 0.3539826515492721,
+              "speech_activity": true,
+              "periodicity_hz": null
+            },
+            {
+              "start_us": 20000,
+              "rms": 0.3514187453704777,
+              "speech_activity": true,
+              "periodicity_hz": 219.17808219178082
+            },
+            {
+              "start_us": 40000,
+              "rms": 0.3565505551528844,
+              "speech_activity": true,
+              "periodicity_hz": 219.17808219178082
+            },
+            {
+              "start_us": 60000,
+              "rms": 0.35079779184367615,
+              "speech_activity": true,
+              "periodicity_hz": 219.17808219178082
+            },
+            {
+              "start_us": 80000,
+              "rms": 0.3549799721699931,
+              "speech_activity": true,
+              "periodicity_hz": 219.17808219178082
+            }
+          ],
+          "speech_fraction": 1.0,
+          "median_periodicity_hz": 219.17808219178082,
+          "variation_hz": 0.0,
+          "unscored_samples": 0
+        },
+        "sample_count": 1600,
+        "sample_rate": 16000,
+        "channels": 2,
+        "duration_us": 100000,
+        "sample_format": "PCM_16",
+        "format": "WAV"
+      },
+      "video": {
+        "original_media": {
+          "source_format": "matroska",
+          "codec": "ffv1",
+          "width": 32,
+          "height": 24,
+          "fps": 25.0,
+          "frame_count": null,
+          "duration_us": null
+        },
+        "processed_media": {
+          "format": "RGB8",
+          "frames": 3
+        },
+        "preprocessing_operations": [
+          "stride:1",
+          "limit:1801",
+          "decode:yuv420p->RGB",
+          "convert:RGB->RGB",
+          "sample:200ms"
+        ],
+        "processed_sha256": "36f4dd9cfde70c629a90a91c516e262839e806a455c4ea4c98c62b18afd63ede",
+        "quality_metrics": {
+          "irregular": true,
+          "timestamps_valid": true,
+          "decode_errors": 0,
+          "dropped": null,
+          "mean_brightness": 0.3129785880446434,
+          "mean_blur": 1.2643181079852184e-07,
+          "resolution_valid": true
+        },
+        "frames": [
+          {
+            "index": 0,
+            "timestamp_us": 0,
+            "face_detection": {
+              "status": "NO_FACE_DETECTED",
+              "boxes": [],
+              "detector_sha256": "0f7d4527844eb514d4a4948e822da90fbb16a34a0bbbbc6adc6498747a5aafb0",
+              "search_size": [
+                32,
+                24
+              ]
+            },
+            "quality_metrics": {
+              "brightness": 0.20049409568309784,
+              "contrast": 0.00033322226954624057,
+              "blur_score": 1.4535767434153968e-07,
+              "exposure_ratio": 0.0,
+              "resolution_valid": true,
+              "corrupted": false,
+              "face_visible": null,
+              "occlusion": null
+            }
+          },
+          {
+            "index": 2,
+            "timestamp_us": 200000,
+            "face_detection": {
+              "status": "NO_FACE_DETECTED",
+              "boxes": [],
+              "detector_sha256": "0f7d4527844eb514d4a4948e822da90fbb16a34a0bbbbc6adc6498747a5aafb0",
+              "search_size": [
+                32,
+                24
+              ]
+            },
+            "quality_metrics": {
+              "brightness": 0.4325098693370819,
+              "contrast": 8.940696716308594e-08,
+              "blur_score": 0.0,
+              "exposure_ratio": 0.0,
+              "resolution_valid": true,
+              "corrupted": false,
+              "face_visible": null,
+              "occlusion": null
+            }
+          },
+          {
+            "index": 3,
+            "timestamp_us": 400000,
+            "face_detection": {
+              "status": "NO_FACE_DETECTED",
+              "boxes": [],
+              "detector_sha256": "0f7d4527844eb514d4a4948e822da90fbb16a34a0bbbbc6adc6498747a5aafb0",
+              "search_size": [
+                32,
+                24
+              ]
+            },
+            "quality_metrics": {
+              "brightness": 0.36959603428840637,
+              "contrast": 5.960464477539063e-08,
+              "blur_score": 0.0,
+              "exposure_ratio": 0.0,
+              "resolution_valid": true,
+              "corrupted": false,
+              "face_visible": null,
+              "occlusion": null
+            }
+          }
+        ],
+        "selected": 3,
+        "decoded": 4,
+        "skipped": 1,
+        "sampled_fps": 237.20477946509308,
+        "status": "PROCESSED"
+      }
+    },
+    "mode": "SIGNAL_ANALYSIS",
+    "config_sha256": "66b68ecfb3025c627a9a5c9af881cc045ab7dcc1172069cfa671ce5930b8fb0d",
+    "input_sha256": {
+      "vision": "7152af1790a2c0084610dfff55bc3d193cdfa2aee97a63fc527883feed7e50cb",
+      "audio": "fae251864601ad20b7c1e3933be2d77223c92e8b163c5adc1656a9b629b78b45",
+      "video": "63ede423392046c2432662b7e4565840ab1873332f2c44719011fd6d7d97f6cf"
+    },
+    "model_artifact_sha256": {},
+    "execution": "NO_FUSION",
+    "backend_ms": 143.323,
+    "transport": {
+      "validation_ms": 0.5318999756127596,
+      "upload_ms": 0.13150001177564263
+    }
+  }
+}

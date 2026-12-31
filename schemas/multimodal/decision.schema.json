@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ovic:ers:1.0:multimodal:decision",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "status": {
+      "enum": [
+        "FAILED",
+        "CANCELLED",
+        "PARTIALLY_COMPLETED",
+        "COMPLETED"
+      ]
+    },
+    "category": {
+      "enum": [
+        "fixture_up",
+        "fixture_down",
+        "fixture_level",
+        "INSUFFICIENT_EVIDENCE",
+        "AMBIGUOUS_MULTIMODAL_EVIDENCE"
+      ]
+    },
+    "scores": {
+      "oneOf": [
+        {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1.000000001
+          }
+        },
+        {
+          "type": "array",
+          "maxItems": 0
+        }
+      ]
+    },
+    "strategy": {
+      "enum": [
+        "full",
+        "late",
+        "reliability",
+        "uncertainty",
+        "temporal",
+        "missing"
+      ]
+    },
+    "weights": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1.000000001
+      }
+    },
+    "probabilities_validated": {
+      "const": false
+    },
+    "conflict": {
+      "enum": [
+        "SIGNIFICANT_DISAGREEMENT",
+        "MINOR_DISAGREEMENT",
+        "UNASSESSABLE",
+        "INSUFFICIENT_INFORMATION",
+        "NO_CONFLICT_DETECTED"
+      ]
+    },
+    "distance": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.000000001
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "status",
+    "category",
+    "scores",
+    "strategy",
+    "weights",
+    "probabilities_validated",
+    "conflict",
+    "distance"
+  ],
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "category": {
+        "const": "INSUFFICIENT_EVIDENCE"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "scores": {
+        "maxItems": 0
+      },
+      "weights": {
+        "items": {
+          "const": 0
+        }
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "scores": {
+        "minItems": 3
+      }
+    }
+  }
+}
