@@ -48,15 +48,15 @@ FIXTURES = (
         "ers-vision-synthetic",
         "0.1.0",
         "vision",
-        "c0d2927b657ab9e50abeb9d774e4958afc67dae63dab9859e5ed65d91320e0be",
-        "f55087634f54f9459fc19e57087288bd47a31a9a4cd3d7fef6158c52a9d0a6dd",
+        "ff4d93723e592826dc54e8f8291fe39ee4a052a5b8403cc0617f7aa0ced1982e",
+        "bdf7b09c8a6c62c4064a4f44b96f513d2e4d1abfabb21acc54e24902e851aefb",
     ),
     ModelRef(
         "ers-audio-synthetic",
         "0.1.0",
         "audio",
-        "19134d33eff1c6ffdaa401047a6619cd9d4f0653484226f990d95f2de5e1479e",
-        "75f0f7c1fc56e647573b8bcb91313f7c1151d7abc8d8142bf575d84f0a3b329c",
+        "f3bcea263647cb00a3ba3b291d5e25180a4ef5ed6d96d54757b82357d86dbdf4",
+        "20c3e8cf86afd86529de589775dcd201fec00bf53cc32f1f9e4989ea7f04585c",
     ),
 )
 
