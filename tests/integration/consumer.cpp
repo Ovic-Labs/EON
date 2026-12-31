@@ -11,7 +11,7 @@ int main(int argc, char **argv) {
     return 3;
   client.load_model(
       eon::ers::Kind::vision, argv[1],
-      "c0d2927b657ab9e50abeb9d774e4958afc67dae63dab9859e5ed65d91320e0be", true);
+      "ff4d93723e592826dc54e8f8291fe39ee4a052a5b8403cc0617f7aa0ced1982e", true);
   std::array<double, 256> x{};
   auto row = client.analyze({eon::ers::Kind::vision, x, 1, 0});
   if (row.result.timestamp_us != 0)

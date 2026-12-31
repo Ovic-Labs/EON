@@ -8,7 +8,7 @@ int main() {
     sdk.load_model(
         Kind::vision,
         "tests/models/registry/ers-vision-synthetic/0.1.0/weights.eon",
-        "c0d2927b657ab9e50abeb9d774e4958afc67dae63dab9859e5ed65d91320e0be",
+        "ff4d93723e592826dc54e8f8291fe39ee4a052a5b8403cc0617f7aa0ced1982e",
         true);
     std::array<double, 256> x{};
     auto v = sdk.analyze({Kind::video, x, 1, 100000});
