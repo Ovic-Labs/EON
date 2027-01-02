@@ -101,9 +101,7 @@ class Engine:
             signals.cv2.setNumThreads(threads)
             self.detector = signals.Detector() if models_dir is None else None
             self.config.update(
-                detector=signals.CASCADE_PIN
-                if self.detector is not None and self.detector.net is not None
-                else None,
+                detector=self.detector.digest if self.detector is not None else None,
                 opencv=signals.cv2.__version__,
                 vad=signals.webrtcvad.__version__,
             )

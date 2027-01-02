@@ -16,7 +16,14 @@ from .media.video import Stream
 
 cv2: Any = import_module("cv2")
 webrtcvad: Any = import_module("webrtcvad")
-CASCADE_PIN = "0f7d4527844eb514d4a4948e822da90fbb16a34a0bbbbc6adc6498747a5aafb0"
+# OpenCV ships the same cascade XML with LF or CRLF. Verify exact bytes and
+# report the digest of the installed artifact rather than normalizing its input.
+CASCADE_PINS = frozenset(
+    {
+        "0f7d4527844eb514d4a4948e822da90fbb16a34a0bbbbc6adc6498747a5aafb0",
+        "a71c83e9d0ffd53a00fdb3f1fd91905149d8d001e1076eabc32f2edb945f8ef3",
+    }
+)
 
 
 def ms(start: float) -> float:
@@ -59,17 +66,21 @@ class Detector:
     """OpenCV frontal proposals in oriented image coordinates, without identity or confidence."""
 
     def __init__(self) -> None:
-        path = Path(cv2.data.haarcascades) / "haarcascade_frontalface_default.xml"
         self.net: Any = None
+        self.digest: str | None = None
+        if not hasattr(cv2, "CascadeClassifier"):
+            return
+        path = Path(cv2.data.haarcascades) / "haarcascade_frontalface_default.xml"
         if (
             path.is_file()
             and not path.is_symlink()
             and path.stat().st_size < 2_000_000
-            and sha256(path.read_bytes()).hexdigest() == CASCADE_PIN
+            and (digest := sha256(path.read_bytes()).hexdigest()) in CASCADE_PINS
         ):
             candidate = cv2.CascadeClassifier(str(path))
             if not candidate.empty():
                 self.net = candidate
+                self.digest = digest
 
     def detect(self, pixels: NDArray[np.uint8] | NDArray[np.float32]) -> Report:
         if self.net is None:
@@ -120,7 +131,7 @@ class Detector:
         return dict(
             status=status,
             boxes=boxes,
-            detector_sha256=CASCADE_PIN,
+            detector_sha256=self.digest,
             search_size=[gray.shape[1], gray.shape[0]],
         )
 

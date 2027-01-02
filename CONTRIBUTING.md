@@ -46,6 +46,8 @@ For memory service setup and tests, see the [EMS guide](ems/README.md). The offl
 
 ## Optional source preview tests on Windows
 
+Use a fresh environment for the preview. OpenCV 5 places the measurement-only cascade detector in the headless contrib distribution. Install only the selected OpenCV wheel, as multiple distributions sharing the cv2 module can overwrite one another.
+
 Install the [preview extras and approved models](README.md) first. Use generated engineering media only. The speech regression depends on the local SAPI voice. Run from the repository root.
 
 ```powershell

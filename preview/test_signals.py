@@ -3,6 +3,7 @@
 from hashlib import sha256
 from io import BytesIO
 from itertools import combinations
+from pathlib import Path
 from struct import pack
 
 import cv2
@@ -147,3 +148,21 @@ def test_partial(engine):
     assert d["estimate"]["status"] == "PARTIALLY_COMPLETED"
     assert d["errors"]["audio"]
     assert d["media"]["vision"]["face_detection"]["status"] == "LOW_RESOLUTION"
+
+
+def test_installed_cascade_integrity(tmp_path, monkeypatch):
+    from eon_ers.signals import Detector
+
+    name = "haarcascade_frontalface_default.xml"
+    raw = (Path(cv2.data.haarcascades) / name).read_bytes()
+    monkeypatch.setattr(cv2.data, "haarcascades", str(tmp_path))
+    xml = tmp_path / name
+    for newline in (b"\n", b"\r\n"):
+        data = raw.replace(b"\r\n", b"\n").replace(b"\n", newline)
+        xml.write_bytes(data)
+        detector = Detector()
+        assert detector.net is not None
+        assert detector.digest == sha256(data).hexdigest()
+    xml.write_bytes(raw + b" ")
+    rejected = Detector()
+    assert rejected.net is None and rejected.digest is None
