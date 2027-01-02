@@ -110,7 +110,8 @@ class Handler(BaseHTTPRequestHandler):
             )
             request_id = h.get("X-Request-ID", rid)
             require(re.fullmatch("[a-f0-9]{32}", request_id))
-            rid = request_id
+            # Rebuild the header from a number, preserving leading zeros.
+            rid = f"{int(request_id, 16):032x}"
             require(
                 self.path.startswith(PREFIX)
                 and h.get("X-EMS-Schema", VERSION) == VERSION,

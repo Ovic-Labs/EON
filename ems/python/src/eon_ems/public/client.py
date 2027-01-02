@@ -61,6 +61,10 @@ class EMSClient:
         self.ssl = (
             ssl.create_default_context(cafile=ca_file) if m[1] == "https" else None
         )
+        if self.ssl is not None:
+            self.ssl.minimum_version = max(
+                self.ssl.minimum_version, ssl.TLSVersion.TLSv1_2
+            )
         self._token = token
         self.timeout = timeout
         self.retries = retries

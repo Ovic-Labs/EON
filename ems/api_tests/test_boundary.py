@@ -69,6 +69,26 @@ def test_auth_scope_and_rotation(caplog):
         )
 
 
+@pytest.mark.parametrize("rid", ["0" * 31 + "b", "f" * 32, "z" * 32, "0" * 33])
+def test_response_id(rid):
+    with (
+        host() as (c, _, s, _),
+        closing(HTTPConnection("127.0.0.1", s.server_port)) as h,
+    ):
+        h.request(
+            "GET",
+            PREFIX + "health",
+            headers={"Authorization": "Bearer " + c._token, "X-Request-ID": rid},
+        )
+        response = h.getresponse()
+        body = json.loads(response.read())
+        assert response.headers.get_all("X-Request-ID") == [body["request_id"]]
+        if rid in ("0" * 31 + "b", "f" * 32):
+            assert response.status == 200 and body["request_id"] == rid
+        else:
+            assert response.status == 400 and body["request_id"] != rid
+
+
 def test_raw_request_guards():
     with host() as (c, _, s, u):
 
@@ -206,7 +226,13 @@ def test_tls(tmp_path):
         running(s.service, list(s.directory.entries), tls=ctx) as secure,
     ):
         u = f"https://127.0.0.1:{secure.server_port}"
-        assert EMSClient(u, c._token, ca_file=str(chain)).health()
+        with EMSClient(u, c._token, ca_file=str(chain)) as client:
+            assert client.ssl and client.ssl.minimum_version >= ssl.TLSVersion.TLSv1_2
+            assert (
+                client.ssl.check_hostname
+                and client.ssl.verify_mode == ssl.CERT_REQUIRED
+            )
+            assert client.health()
         with pytest.raises(APIError, match="EMS_SERVICE_UNAVAILABLE"):
             EMSClient(u, c._token).health()
 

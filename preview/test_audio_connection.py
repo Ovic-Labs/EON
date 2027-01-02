@@ -57,6 +57,34 @@ def call(server, data=None, path="/api/infer", method="POST", **extra):
         c.close()
 
 
+@pytest.mark.parametrize("rid", ["0" * 31 + "b", "f" * 32, "z" * 32, "0" * 33])
+def test_response_id(server, rid):
+    c = HTTPConnection(server.host, timeout=12)
+    try:
+        c.request(
+            "POST",
+            "/api/infer",
+            b"",
+            {
+                "Origin": "http://" + server.host,
+                "X-ERS": "preview-v1",
+                "X-Request-ID": rid,
+                "Content-Type": "application/octet-stream",
+                "X-Parts": '{"audio":0}',
+            },
+        )
+        response = c.getresponse()
+        body = json.loads(response.read())
+        if rid in ("0" * 31 + "b", "f" * 32):
+            assert response.status == 422 and body["id"] == rid
+            assert response.headers.get_all("X-Request-ID") == [rid]
+        else:
+            assert response.status == 400 and body["error"] == "INVALID_ID"
+            assert "X-Request-ID" not in response.headers and body["id"] is None
+    finally:
+        c.close()
+
+
 def test_startup_and_route(server):
     assert verify_startup(server)["instance"] == server.instance
     status, h = call(server, method="HEAD")

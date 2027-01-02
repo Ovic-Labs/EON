@@ -267,7 +267,8 @@ class Handler(BaseHTTPRequestHandler):
                     raise Problem(403, "ORIGIN")
                 if not re.fullmatch("[a-f0-9]{32}", key):
                     raise Problem(400, "INVALID_ID")
-                self.request_id = key
+                # Rebuild the header from a number, preserving leading zeros.
+                self.request_id = f"{int(key, 16):032x}"
                 self.stream = self.headers.get("X-ERS-Stream")
                 if self.path == "/api/memory":
                     if not srv.memory:

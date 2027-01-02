@@ -1,8 +1,17 @@
+#include <algorithm>
 #include <chrono>
+#include <cstddef>
 #include <eon_ers/network.hpp>
 #include <iomanip>
 #include <iostream>
 using namespace eon::ers;
+
+// Network validates the side in [12, 32]. Widen before multiplying.
+static std::size_t feature_count(const Identity &meta) {
+  const auto side = static_cast<std::size_t>(meta.side);
+  return side * side;
+}
+
 int main(int argc, char **argv) {
   try {
     if (argc == 1) {
@@ -15,10 +24,9 @@ int main(int argc, char **argv) {
     }
     if (argc == 3) {
       Network model(argv[1], argv[2], true);
-      auto size = model.metadata().side;
-      std::vector<double> x(size * size, 0.);
+      std::vector<double> x(feature_count(model.metadata()), 0.);
       auto first = model.predict(x, 1.);
-      x.assign(size * size, .95);
+      std::fill(x.begin(), x.end(), .95);
       auto second = model.predict(x, 1.);
       if (first.probabilities.size() != 3 ||
           first.probabilities == second.probabilities)
@@ -42,7 +50,7 @@ int main(int argc, char **argv) {
     };
     auto load = ms(start);
     auto &meta = model.metadata();
-    std::vector<double> x(meta.side * meta.side);
+    std::vector<double> x(feature_count(meta));
     double q;
     long long stamp;
     if (!(std::cin >> q >> stamp))

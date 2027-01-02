@@ -19,6 +19,7 @@ def main():
     with tempfile.TemporaryDirectory() as private, host() as (c, _, server, _):
         chain, key = issue_certificate(Path(private))
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        ctx.minimum_version = ssl.TLSVersion.TLSv1_2
         ctx.load_cert_chain(chain, key)
         with running(server.service, list(server.directory.entries), tls=ctx) as secure:
             url = f"https://127.0.0.1:{secure.server_port}"
@@ -29,9 +30,11 @@ def main():
                 "EMS_SHORT",
             ):
                 env.pop(var, None)
+            client = EMSClient(url, c._token, ca_file=str(chain))
+            assert client.ssl and client.ssl.minimum_version >= ssl.TLSVersion.TLSv1_2
             with socket.create_connection(secure.server_address, timeout=2) as sock:
                 time.sleep(0.35)
-                with ssl.create_default_context(cafile=str(chain)).wrap_socket(
+                with client.ssl.wrap_socket(
                     sock, server_hostname="127.0.0.1"
                 ) as stream:
                     print("Delayed TLS handshake", stream.version())
@@ -40,10 +43,8 @@ def main():
                 assert not sock.recv(1)
             secure.admission.timeout = 10
             assert secure.admission.metrics()["counters"]["admission_timeout"] >= 1
-            assert (
-                EMSClient(url, c._token, ca_file=str(chain)).health()["storage"]
-                == "AVAILABLE"
-            )
+            assert client.health()["storage"] == "AVAILABLE"
+            client.close()
             print("Stalled handshake expired and Python readiness recovered")
             code = """const {EMSClient}=require('@ovic-labs/eon-ems');
             new EMSClient({url:process.env.EMS_URL,token:process.env.EMS_TOKEN})
